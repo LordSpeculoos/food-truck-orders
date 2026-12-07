@@ -1,6 +1,7 @@
 package com.specu.food_truck_eater.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Positive;
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -26,6 +27,7 @@ public class LigneCommande {
     @JoinColumn(name = "plat_id")
     private Plat plat;
 
+    @Positive(message = "Quanité du plat erroné")
     @Column(nullable = false)
     private int quantite;
 
