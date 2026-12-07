@@ -25,8 +25,7 @@ public class User {
     @Column(name = "mot_de_passe", length = 100)
     private String motDePasse;
 
-    @NotBlank(message = "Le rôle est requis")
-    @Pattern(regexp = "CLIENT|COOK|ADMIN", message = "Le rôle doit être CLIENT ou COOK ou ADMIN")
+    @NotNull(message = "Le rôle est requis")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Role role;
