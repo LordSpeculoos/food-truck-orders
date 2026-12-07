@@ -3,6 +3,7 @@ package com.specu.food_truck_eater.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.*;
@@ -28,7 +29,7 @@ public class Plat {
     @Column(length = 500)
     private String description;
 
-    @NotBlank(message = "Le prix est requis")
+    @NotNull(message = "Le prix est requis")
     @Positive(message = "Le prix doit être supérieur à 0")
     @Column(nullable = false, precision = 8, scale = 2)
     private BigDecimal prix;

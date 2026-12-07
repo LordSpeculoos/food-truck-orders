@@ -1,0 +1,118 @@
+package com.specu.food_truck_eater.service;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.specu.food_truck_eater.exception.OperationInvalideException;
+import com.specu.food_truck_eater.exception.RessourceIntrouvableException;
+import com.specu.food_truck_eater.model.Commande;
+import com.specu.food_truck_eater.model.LigneCommande;
+import com.specu.food_truck_eater.model.Plat;
+import com.specu.food_truck_eater.model.StatutCommande;
+import com.specu.food_truck_eater.model.User;
+import com.specu.food_truck_eater.repository.CommandeRepository;
+import com.specu.food_truck_eater.repository.PlatRepository;
+import com.specu.food_truck_eater.repository.UserRepository;
+
+@Service
+@Transactional
+public class CommandeService {
+
+    private final CommandeRepository commandeRepository;
+    private final UserRepository userRepository;
+    private final PlatRepository platRepository;
+
+    public CommandeService(CommandeRepository commandeRepository,
+                           UserRepository userRepository,
+                           PlatRepository platRepository) {
+        this.commandeRepository = commandeRepository;
+        this.userRepository = userRepository;
+        this.platRepository = platRepository;
+    }
+
+    // Une même commande ne peut pas contenir deux lignes pour le même plat : les quantités sont fusionnées
+    // Un client ne commande que pour son propre compte ; l'admin peut commander pour n'importe qui
+    @PreAuthorize("hasRole('ADMIN') or (hasRole('CLIENT') and @securite.estSoiMeme(authentication, #userId))")
+    public Commande passerCommande(Long userId, List<LigneCommandeRequest> lignes) {
+        if (lignes == null || lignes.isEmpty()) {
+            throw new OperationInvalideException("La commande doit contenir au moins un plat");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RessourceIntrouvableException("Utilisateur introuvable : " + userId));
+
+        Map<Long, Integer> quantitesParPlat = new LinkedHashMap<>();
+        for (LigneCommandeRequest ligne : lignes) {
+            if (ligne.quantite() <= 0) {
+                throw new OperationInvalideException("La quantité doit être supérieure à 0");
+            }
+            quantitesParPlat.merge(ligne.platId(), ligne.quantite(), Integer::sum);
+        }
+
+        Commande commande = Commande.builder().user(user).build();
+        for (Map.Entry<Long, Integer> entree : quantitesParPlat.entrySet()) {
+            Plat plat = platRepository.findById(entree.getKey())
+                    .orElseThrow(() -> new RessourceIntrouvableException("Plat introuvable : " + entree.getKey()));
+            if (!plat.isDisponible()) {
+                throw new OperationInvalideException("Le plat n'est pas disponible : " + plat.getNom());
+            }
+            // Prix figé au moment de la commande
+            commande.ajouterLigne(LigneCommande.builder()
+                    .plat(plat)
+                    .quantite(entree.getValue())
+                    .prixUnitaire(plat.getPrix())
+                    .build());
+        }
+
+        return commandeRepository.save(commande);
+    }
+
+    // Cuisine et admin voient toutes les commandes ; un client seulement les siennes
+    @PreAuthorize("hasAnyRole('COOK','ADMIN') or (hasRole('CLIENT') and @securite.estProprietaireCommande(authentication, #id))")
+    @Transactional(readOnly = true)
+    public Commande getCommande(Long id) {
+        return commandeRepository.findById(id)
+                .orElseThrow(() -> new RessourceIntrouvableException("Commande introuvable : " + id));
+    }
+
+    // File de la cuisine : commandes à traiter, les plus anciennes d'abord
+    @PreAuthorize("hasAnyRole('COOK','ADMIN')")
+    @Transactional(readOnly = true)
+    public List<Commande> getFileCuisine() {
+        return commandeRepository.findByStatutInOrderByHeureDePassationAsc(
+                List.of(StatutCommande.EN_ATTENTE, StatutCommande.EN_PREPARATION));
+    }
+
+    @PreAuthorize("hasRole('ADMIN') or (hasRole('CLIENT') and @securite.estSoiMeme(authentication, #userId))")
+    @Transactional(readOnly = true)
+    public List<Commande> getHistorique(Long userId) {
+        return commandeRepository.findByUserIdOrderByHeureDePassationDesc(userId);
+    }
+
+    // Seule la cuisine (ou l'admin) fait avancer une commande
+    @PreAuthorize("hasAnyRole('COOK','ADMIN')")
+    public Commande changerStatut(Long id, StatutCommande nouveau) {
+        Commande commande = getCommande(id);
+        if (!estProgressionValide(commande.getStatut(), nouveau)) {
+            throw new OperationInvalideException(
+                    "Transition interdite : " + commande.getStatut() + " -> " + nouveau);
+        }
+        commande.setStatut(nouveau);
+        return commandeRepository.save(commande);
+    }
+
+    // Seule progression autorisée : EN_ATTENTE -> EN_PREPARATION -> PRETE -> LIVREE
+    private boolean estProgressionValide(StatutCommande actuel, StatutCommande nouveau) {
+        return switch (actuel) {
+            case EN_ATTENTE -> nouveau == StatutCommande.EN_PREPARATION;
+            case EN_PREPARATION -> nouveau == StatutCommande.PRETE;
+            case PRETE -> nouveau == StatutCommande.LIVREE;
+            case LIVREE -> false;
+        };
+    }
+}
