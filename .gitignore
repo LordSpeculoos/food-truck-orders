@@ -38,6 +38,7 @@ build/
 # Secrets
 .env
 application-local.properties
+postman/environments/*.local.yaml
 
 # Node (futur front)
 node_modules/
