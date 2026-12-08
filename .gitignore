@@ -42,3 +42,4 @@ application-local.properties
 # Node (futur front)
 node_modules/
 dist/
+postman/environments/*.local.yaml
