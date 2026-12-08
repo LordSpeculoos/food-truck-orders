@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseURL}}/auth/login"
+method: POST
+body:
+  type: json
+  content: '{"username": "{{cookUsername}}", "motDePasse": "{{cookPassword}}"}'
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Connexion réussie\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const reponse = pm.response.json();\r
+
+      pm.collectionVariables.set(\"cookToken\", reponse.token);\r
+
+      pm.collectionVariables.set(\"cookId\", reponse.id);"
+    language: text/javascript
+order: 1945

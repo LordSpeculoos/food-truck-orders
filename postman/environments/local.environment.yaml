@@ -1,0 +1,12 @@
+name: local
+values:
+  - key: baseURL
+    value: ''
+  - key: clientUsername
+    value: ''
+  - key: clientPassword
+    value: ''
+  - key: cookUsername
+    value: ''
+  - key: cookPassword
+    value: ''

@@ -1,0 +1,10 @@
+$kind: http-request
+name: C2 Statut -> pret
+url: "{{baseURL}}/commandes/{{commandeId}}/statut"
+method: PATCH
+headers:
+  Authorization: Bearer {{cookToken}}
+body:
+  type: json
+  content: '{ "statut": "PRETE" }'
+order: 1791

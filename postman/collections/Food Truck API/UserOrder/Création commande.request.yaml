@@ -1,0 +1,43 @@
+$kind: http-request
+url: "{{baseURL}}/commandes"
+method: POST
+headers:
+  Authorization: Bearer {{clientToken}}
+body:
+  type: json
+  content: "{\r
+
+    \  \"userId\": {{clientId}},\r
+
+    \  \"lignes\": [\r
+
+    \    { \"platId\": 225, \"quantite\": 1 },\r
+
+    \    { \"platId\": 226, \"quantite\": 1 }\r
+
+    \  ]\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Commande créée\", () => {\r
+
+      \    pm.response.to.have.status(201);   // adapte à ton code de succès\r
+
+      });\r
+
+      \r
+
+      const body = pm.response.json();\r
+
+      pm.test(\"Statut initial\", () => {\r
+
+      \    pm.expect(body.statut).to.eql(\"EN_ATTENTE\");\r
+
+      });\r
+
+      \r
+
+      pm.collectionVariables.set(\"commandeId\", body.id);"
+    language: text/javascript
+order: 1000
