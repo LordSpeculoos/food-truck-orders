@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{baseURL}}/commandes/utilisateurs/{{clientId}}"
+method: GET
+headers:
+  Authorization: Bearer {{clientToken}}
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"La commande est dans l'historique\", () => {\r
+
+      \    const ids = pm.response.json().map(c => c.id);\r
+
+      \    pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"commandeId\")));\r
+
+      });"
+    language: text/javascript
+order: 4000

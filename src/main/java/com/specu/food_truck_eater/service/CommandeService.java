@@ -4,10 +4,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.specu.food_truck_eater.dto.CommandeResponse;
+import com.specu.food_truck_eater.event.StatutCommandeChange;
 import com.specu.food_truck_eater.exception.OperationInvalideException;
 import com.specu.food_truck_eater.exception.RessourceIntrouvableException;
 import com.specu.food_truck_eater.model.Commande;
@@ -26,13 +29,16 @@ public class CommandeService {
     private final CommandeRepository commandeRepository;
     private final UserRepository userRepository;
     private final PlatRepository platRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public CommandeService(CommandeRepository commandeRepository,
                            UserRepository userRepository,
-                           PlatRepository platRepository) {
+                           PlatRepository platRepository,
+                           ApplicationEventPublisher eventPublisher) {
         this.commandeRepository = commandeRepository;
         this.userRepository = userRepository;
         this.platRepository = platRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     // Une même commande ne peut pas contenir deux lignes pour le même plat : les quantités sont fusionnées
@@ -103,7 +109,9 @@ public class CommandeService {
                     "Transition interdite : " + commande.getStatut() + " -> " + nouveau);
         }
         commande.setStatut(nouveau);
-        return commandeRepository.save(commande);
+        Commande enregistree = commandeRepository.save(commande);
+        eventPublisher.publishEvent(new StatutCommandeChange(CommandeResponse.depuis(enregistree)));
+        return enregistree;
     }
 
     // Seule progression autorisée : EN_ATTENTE -> EN_PREPARATION -> PRETE -> LIVREE

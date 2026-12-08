@@ -38,7 +38,7 @@ public class AuthController {
 
         User user = userService.getUserByUsername(requete.username()).orElseThrow();
         String jeton = jwtService.genererToken(user.getUsername(), user.getRole());
-        return ResponseEntity.ok(new AuthResponse(jeton, "Bearer", user.getUsername(), user.getRole()));
+        return ResponseEntity.ok(new AuthResponse(jeton, "Bearer", user.getId(), user.getUsername(), user.getRole()));
     }
 
     // Identifiants incorrects : 401 sans détail sur ce qui est faux

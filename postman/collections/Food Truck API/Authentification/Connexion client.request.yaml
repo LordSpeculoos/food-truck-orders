@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseURL}}/auth/login"
+method: POST
+body:
+  type: json
+  content: '{"username": "{{clientUsername}}", "motDePasse": "{{clientPassword}}"}'
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Connexion réussie\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const reponse = pm.response.json();\r
+
+      pm.collectionVariables.set(\"clientToken\", reponse.token);\r
+
+      pm.collectionVariables.set(\"clientId\", reponse.id);"
+    language: text/javascript
+order: 375

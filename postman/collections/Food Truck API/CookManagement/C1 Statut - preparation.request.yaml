@@ -1,0 +1,10 @@
+$kind: http-request
+name: C1 Statut -> preparation
+url: "{{baseURL}}/commandes/{{commandeId}}/statut"
+method: PATCH
+headers:
+  Authorization: Bearer {{cookToken}}
+body:
+  type: json
+  content: '{ "statut": "EN_PREPARATION" }'
+order: 1732

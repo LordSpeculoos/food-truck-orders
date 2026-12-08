@@ -1,0 +1,10 @@
+$kind: http-request
+name: C3 Statut -> livree
+url: "{{baseURL}}/commandes/{{commandeId}}/statut"
+method: PATCH
+headers:
+  Authorization: Bearer {{cookToken}}
+body:
+  type: json
+  content: '{ "statut": "LIVREE" }'
+order: 2000

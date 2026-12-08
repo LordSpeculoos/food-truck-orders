@@ -1,0 +1,7 @@
+$kind: collection
+variables:
+  clientToken: ""
+  clientId: ""
+  cookToken: ""
+  cookId: ""
+  commandeId: ""

@@ -42,6 +42,7 @@ class AuthControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").isNotEmpty())
                 .andExpect(jsonPath("$.type").value("Bearer"))
+                .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.role").value("CLIENT"));
     }
 
