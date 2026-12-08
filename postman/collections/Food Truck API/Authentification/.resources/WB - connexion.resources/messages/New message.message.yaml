@@ -1,0 +1,12 @@
+$kind: websocket-message
+content: "CONNECT\r
+
+  accept-version:1.2\r
+
+  Authorization:Bearer {{cookToken}}\r
+
+  \r
+
+  ^@"
+contentType: text
+order: 1000

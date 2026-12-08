@@ -1,0 +1,6 @@
+$kind: websocket-request
+description: ""
+url: ws://localhost:8080/ws
+settings: {}
+messages: .resources/WB - connexion.resources/messages
+order: 2945
