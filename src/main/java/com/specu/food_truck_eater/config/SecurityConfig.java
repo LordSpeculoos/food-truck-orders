@@ -46,6 +46,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         // Handshake WebSocket public ; le JWT est vérifié à la trame CONNECT (StompAuthInterceptor)
                         .requestMatchers("/ws/**").permitAll()
+                        // Documentation OpenAPI (springdoc) : Swagger UI et spécification JSON
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
                 .httpBasic(Customizer.withDefaults());
