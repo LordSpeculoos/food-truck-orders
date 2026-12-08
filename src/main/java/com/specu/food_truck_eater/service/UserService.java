@@ -1,13 +1,25 @@
 package com.specu.food_truck_eater.service;
 
-import com.specu.food_truck_eater.repository.UserRepository;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.specu.food_truck_eater.exception.OperationInvalideException;
+import com.specu.food_truck_eater.model.Role;
 import com.specu.food_truck_eater.model.User;
-import java.util.List;
+import com.specu.food_truck_eater.repository.UserRepository;
 
 @Service
+@Transactional
 public class UserService {
+
+    private static final int USERNAME_MIN = 3;
+    private static final int USERNAME_MAX = 50;
+    private static final int MOT_DE_PASSE_MIN = 8;
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -16,22 +28,48 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // Ajoutez ici vos méthodes métier
+    @Transactional(readOnly = true)
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
 
-    public User getUserById(Long id) {
-        return userRepository.findById(id).orElse(null);
+    @Transactional(readOnly = true)
+    public Optional<User> getUserById(Long id) {
+        return userRepository.findById(id);
     }
 
-    public User getUserByUsername(String username) {
-        return userRepository.findByUsername(username).orElse(null);
+    @Transactional(readOnly = true)
+    public Optional<User> getUserByUsername(String username) {
+        return userRepository.findByUsername(username);
     }
 
-    public User registerUser(User user) {
-       
-        //user.setPassword(passwordEncoder.encode(user.getPassword()));
+    // Inscription publique : le rôle est toujours CLIENT
+    public User registerUser(String username, String motDePasse) {
+        return creerCompte(username, motDePasse, Role.CLIENT);
+    }
+
+    // Création de compte avec un rôle donné : réservée au code serveur (bootstrap admin, futurs endpoints ADMIN)
+    public User creerCompte(String username, String motDePasse, Role role) {
+        if (username == null || username.isBlank()) {
+            throw new OperationInvalideException("Le nom d'utilisateur est requis");
+        }
+        if (username.length() < USERNAME_MIN || username.length() > USERNAME_MAX) {
+            throw new OperationInvalideException("Le nom d'utilisateur doit contenir entre "
+                    + USERNAME_MIN + " et " + USERNAME_MAX + " caractères");
+        }
+        if (motDePasse == null || motDePasse.length() < MOT_DE_PASSE_MIN) {
+            throw new OperationInvalideException("Le mot de passe doit contenir au moins "
+                    + MOT_DE_PASSE_MIN + " caractères");
+        }
+        if (userRepository.existsByUsername(username)) {
+            throw new OperationInvalideException("Ce nom d'utilisateur est déjà pris");
+        }
+
+        User user = User.builder()
+                .username(username)
+                .motDePasse(passwordEncoder.encode(motDePasse))
+                .role(role)
+                .build();
         return userRepository.save(user);
     }
 }
