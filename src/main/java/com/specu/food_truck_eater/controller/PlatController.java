@@ -28,10 +28,10 @@ public class PlatController {
         this.platService = platService;
     }
 
-    // Menu : plats disponibles, accessible à tout utilisateur connecté
-    @Operation(summary = "Menu", description = "Liste les plats disponibles. Accessible à tout utilisateur connecté.")
+    // Menu : tous les plats (les épuisés ont disponible=false), accessible à tout utilisateur connecté
+    @Operation(summary = "Menu", description = "Liste tous les plats, y compris les épuisés (disponible=false). Accessible à tout utilisateur connecté.")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Liste des plats disponibles"),
+        @ApiResponse(responseCode = "200", description = "Liste des plats"),
         @ApiResponse(responseCode = "401", description = "Non authentifié")
     })
     @GetMapping

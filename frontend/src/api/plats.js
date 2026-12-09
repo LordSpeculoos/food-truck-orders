@@ -1,6 +1,6 @@
 import { requete } from './client.js'
 
-// Menu : plats disponibles (tout utilisateur connecté)
+// Menu : tous les plats, les épuisés ont disponible=false (tout utilisateur connecté)
 export const getMenu = () => requete('/api/plats')
 
 // Tous les plats, y compris les indisponibles (cuisine)

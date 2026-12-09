@@ -1,0 +1,48 @@
+.menu-liste {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+}
+
+/* Carte centrée ; la quantité occupe la colonne de droite, hors de la carte */
+.menu-ligne {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 640px) 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.menu-ligne > .plat-carte {
+  grid-column: 2;
+}
+
+.menu-ligne > .quantite-plat {
+  grid-column: 3;
+  justify-self: start;
+}
+
+/* Toujours visible en bas, sur toute la largeur de #root */
+.bouton-valider {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  width: 100%;
+  padding: 1rem;
+  border: none;
+  border-radius: 0;
+  background: #16a34a;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bouton-valider:hover:not(:disabled) {
+  background: #15803d;
+}
+
+.bouton-valider:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}

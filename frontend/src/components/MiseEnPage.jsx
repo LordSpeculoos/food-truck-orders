@@ -13,7 +13,7 @@ export default function MiseEnPage() {
           {session?.username} <BoutonDeconnexion />
         </span>
       </header>
-      <main>
+      <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <Outlet />
       </main>
     </>
