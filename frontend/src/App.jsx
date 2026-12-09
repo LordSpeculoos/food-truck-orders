@@ -1,11 +1,44 @@
 import './App.css'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import MiseEnPage from './components/MiseEnPage.jsx'
+import RouteProtegee from './components/RouteProtegee.jsx'
+import { useAuth } from './context/useAuth.js'
+import Connexion from './pages/Connexion.jsx'
+import Menu from './pages/Menu.jsx'
+import Panier from './pages/Panier.jsx'
+import Suivi from './pages/Suivi.jsx'
+import TableauDeBord from './pages/TableauDeBord.jsx'
+import { routeAccueil } from './utils/roles.js'
+
+function Accueil() {
+  const { session } = useAuth()
+  return <Navigate to={session ? routeAccueil(session.role) : '/login'} replace />
+}
 
 function App() {
-  
   return (
-    <>
-          <h1>Food Truck</h1>        
-    </>
+    <Routes>
+      {/* Publique */}
+      <Route path="/login" element={<Connexion />} />
+
+      {/* Utilisateurs connectés */}
+      <Route element={<RouteProtegee />}>
+        <Route element={<MiseEnPage />}>
+          <Route path="/menu" element={<Menu />} />
+          <Route path="/panier" element={<Panier />} />
+          <Route path="/suivi" element={<Suivi />} />
+        </Route>
+      </Route>
+
+      {/* Cuisinier (et admin) */}
+      <Route element={<RouteProtegee roles={['COOK', 'ADMIN']} />}>
+        <Route element={<MiseEnPage />}>
+          <Route path="/cuisine" element={<TableauDeBord />} />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Accueil />} />
+    </Routes>
   )
 }
 

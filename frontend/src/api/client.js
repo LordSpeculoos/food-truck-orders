@@ -10,6 +10,12 @@ export class ApiError extends Error {
   }
 }
 
+// Callback appelé sur 401 d'une requête authentifiée (enregistré par AuthProvider)
+let surNonAutorise = null
+export function definirGestionnaire401(fn) {
+  surNonAutorise = fn
+}
+
 // Appel HTTP générique : ajoute le JWT, envoie et lit le JSON.
 // options : { method, body, auth (défaut true), query }
 export async function requete(chemin, { method = 'GET', body, auth = true, query } = {}) {
@@ -31,9 +37,10 @@ export async function requete(chemin, { method = 'GET', body, auth = true, query
     body: body !== undefined ? JSON.stringify(body) : undefined,
   })
 
-  // Jeton expiré ou invalide : on oublie la session côté front
+  // Jeton expiré ou invalide : on oublie la session côté front et on prévient l'app
   if (reponse.status === 401 && auth) {
     effacerSession()
+    surNonAutorise?.()
   }
 
   if (!reponse.ok) {
