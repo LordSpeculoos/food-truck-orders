@@ -1,14 +1,158 @@
 # Food Truck Orders
 
-Application de suivi de commandes pour un food truck (projet de formation CDA).
+Application de commande pour un food truck (projet de formation CDA) : les clients commandent depuis l'application, les cuisiniers voient et traitent les commandes.
 
-## Stack
-- Backend : Spring Boot, ...
-- Base de données : MySQL
-- Frontend : React (à venir)
+## Fonctionnalités
 
-## Lancer le projet
-(à compléter)
+### Client
+- Inscription et connexion
+- Consultation du menu du jour (les plats épuisés sont signalés et ne peuvent pas être ajoutés)
+- Choix des quantités avec les boutons « + » et « − »
+- Validation de la commande, avec une étape de paiement simulé
+- Envoi de la commande à l'API
+- Suivi de la commande par statut (En attente, En préparation, Prête, Livrée), avec un temps de livraison estimé (factice)
+- Historique des commandes (disponible côté API)
+
+### Cuisinier
+- Tableau de bord des commandes en cours (numéro et contenu de chaque commande)
+- Passage d'une commande au statut suivant : `EN_ATTENTE` → `EN_PREPARATION` → `PRETE` → `LIVREE`
+- Gestion des plats et de leur disponibilité (disponible côté API)
+
+### Général
+- Authentification par jeton JWT, conservé dans le `localStorage`
+- Routes protégées par rôle (`CLIENT`, `COOK`, `ADMIN`) et redirection selon le rôle après connexion
+- Déconnexion automatique si l'API répond 401 (jeton expiré ou invalide)
+- Administration : un administrateur crée les comptes cuisiniers
+- Documentation de l'API avec Swagger et collection Postman
+
+## Prévu
+- Refonte de l'interface (UI)
+- Connexion WebSocket côté front : suivi de commande en temps réel pour le client et nouvelles commandes en direct pour la cuisine (le backend publie déjà les changements de statut, le front ne s'y connecte pas encore)
+- Refonte du tableau de bord cusinier pour le rendre plus détaillé et interactif
+- Notification sound lors d'un changement d'état de la commande/récéption commande
+
+## Stack technique
+
+| Couche | Technologies |
+|---|---|
+| Backend | Java 17, Spring Boot 4.2.0, Spring Web MVC, Spring Data JPA (Hibernate), Spring Validation, Spring Security, WebSocket (STOMP), Lombok |
+| Authentification | JWT (jjwt 0.12.6), expiration 60 minutes |
+| Base de données | MySQL (`mysql-connector-j`), schéma géré par Hibernate (`ddl-auto=update`) ; H2 disponible pour le développement |
+| Documentation API | springdoc-openapi 3.2.1 (Swagger UI), collection Postman |
+| Frontend | React 19, React Router 7, Vite 8, ESLint |
+| Outils | Maven (wrapper fourni), npm, JUnit / Spring Test |
+
+## Prérequis
+
+- JDK 17
+- Node.js `^20.19.0` ou `>=22.12.0` (exigé par Vite 8) et npm
+- MySQL (une base vide et un utilisateur ayant les droits dessus)
+- Git
+
+Maven n'est pas à installer : le wrapper `mvnw` est inclus.
+
+## Installation et lancement
+
+### 1. Récupérer le projet
+```bash
+git clone https://github.com/LordSpeculoos/food-truck-orders
+cd food-truck-eater
+```
+
+### 2. Créer la base de données
+```sql
+CREATE DATABASE foodtruckeater CHARACTER SET utf8mb4;
+```
+
+### 3. Définir les variables d'environnement
+
+| Variable | Obligatoire | Description |
+|---|---|---|
+| `DB_URL` | oui | URL JDBC, par exemple `jdbc:mysql://localhost:3306/food_truck` |
+| `DB_USERNAME` | oui | Utilisateur MySQL |
+| `DB_PASSWORD` | oui | Mot de passe MySQL |
+| `JWT_SECRET` | oui | Secret de signature des jetons, 32 caractères minimum |
+| `ADMIN_USERNAME` | non | Nom du premier administrateur, créé au démarrage s'il n'existe pas |
+| `ADMIN_PASSWORD` | non | Mot de passe de ce compte |
+
+PowerShell :
+```powershell
+$env:DB_URL = "jdbc:mysql://localhost:3306/food_truck"
+$env:DB_USERNAME = "<utilisateur>"
+$env:DB_PASSWORD = "<mot-de-passe>"
+$env:JWT_SECRET = "<au-moins-32-caracteres-aleatoires>"
+$env:ADMIN_USERNAME = "admin"
+$env:ADMIN_PASSWORD = "<mot-de-passe-admin>"
+```
+Ne commitez jamais ces valeurs.
+
+### 4. Lancer l'API (http://localhost:8080)
+```bash
+./mvnw spring-boot:run        # Windows : mvnw.cmd spring-boot:run
+```
+
+### 5. Lancer le front (http://localhost:5173)
+```bash
+cd frontend
+cp .env.example .env.local    # facultatif : VITE_API_URL vaut http://localhost:8080 par défaut
+npm install
+npm run dev
+```
+
+### 6. Premiers pas
+1. Connectez-vous avec le compte administrateur défini à l'étape 3.
+2. Créez un compte cuisinier (`POST /api/admin/cuisiniers`, via Swagger ou Postman).
+3. Créez des plats (`POST /api/plats`) avec le compte cuisinier ou administrateur.
+4. Inscrivez un client (`POST /api/users/register`), connectez-vous et passez une commande.
+
+## Tests et qualité
+
+```bash
+./mvnw test                   # tests du backend
+cd frontend
+npm run lint                  # ESLint
+npm run build                 # build de production
+```
 
 ## Documentation de l'API
-(adresse de Swagger, à compléter)
+
+- Swagger UI : http://localhost:8080/swagger-ui.html
+- Collection Postman : dossier [postman/](postman/)
+
+## Rôles
+
+| Rôle | Droits |
+|---|---|
+| `CLIENT` | Voir le menu, commander pour lui-même, suivre ses commandes. Rôle attribué à toute inscription publique. |
+| `COOK` | Tout ce que fait un client, plus la file de la cuisine, le changement de statut des commandes et la gestion des plats. |
+| `ADMIN` | Droits du cuisinier, plus la création et la liste des comptes cuisiniers. |
+
+## Structure du projet
+
+```
+food-truck-eater/
+├── src/main/java/com/specu/food_truck_eater/   # API Spring Boot
+│   ├── config/         # sécurité, CORS, WebSocket
+│   ├── controller/     # endpoints REST
+│   ├── service/        # logique métier
+│   ├── model/          # entités JPA
+│   ├── repository/     # accès aux données
+│   ├── security/       # JWT et filtres
+│   └── dto/            # objets d'échange
+├── frontend/src/       # application React
+│   ├── api/            # appels à l'API
+│   ├── context/        # contexte d'authentification
+│   ├── components/     # composants réutilisables
+│   └── pages/          # pages (connexion, menu, paiement, suivi, cuisine)
+└── postman/            # collection Postman
+```
+
+## Dépannage
+
+- **Le backend ne démarre pas** : vérifiez que les variables `DB_*` et `JWT_SECRET` sont définies dans le terminal qui lance Maven, et que `JWT_SECRET` fait au moins 32 caractères.
+- **Erreur CORS dans le navigateur** : seule l'origine `http://localhost:5173` est autorisée. Lancez le front sur ce port.
+- **Redirection vers la page de connexion** : le jeton dure 60 minutes, reconnectez-vous.
+
+## Contribution
+
+Travaillez sur une branche dédiée (par exemple `feature/...`) et ouvrez une pull request vers `main`.
