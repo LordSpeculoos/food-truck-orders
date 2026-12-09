@@ -5,6 +5,7 @@ import RouteProtegee from './components/RouteProtegee.jsx'
 import { useAuth } from './context/useAuth.js'
 import Connexion from './pages/Connexion.jsx'
 import Menu from './pages/Menu.jsx'
+import Paiement from './pages/Paiement.jsx'
 import Panier from './pages/Panier.jsx'
 import Suivi from './pages/Suivi.jsx'
 import TableauDeBord from './pages/TableauDeBord.jsx'
@@ -23,10 +24,12 @@ function App() {
 
       {/* Utilisateurs connectés */}
       <Route element={<RouteProtegee />}>
+        {/* Écran plein page, sans en-tête */}
+        <Route path="/paiement" element={<Paiement />} />
         <Route element={<MiseEnPage />}>
           <Route path="/menu" element={<Menu />} />
           <Route path="/panier" element={<Panier />} />
-          <Route path="/suivi" element={<Suivi />} />
+          <Route path="/suivi/:id" element={<Suivi />} />
         </Route>
       </Route>
 

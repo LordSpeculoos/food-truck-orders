@@ -1,0 +1,40 @@
+.commande-cuisine {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: left;
+}
+
+.commande-cuisine__corps {
+  flex: 1;
+  min-width: 0;
+}
+
+.commande-cuisine__id {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.commande-cuisine__statut {
+  margin: 0.25rem 0;
+  font-size: 0.85rem;
+}
+
+.commande-cuisine__lignes {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.commande-cuisine__avancer {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.commande-cuisine__avancer:disabled {
+  cursor: not-allowed;
+}

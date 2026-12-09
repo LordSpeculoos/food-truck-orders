@@ -1,0 +1,13 @@
+.statut-box {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+}
+
+.statut-box--atteint {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #fff;
+  font-weight: 700;
+}

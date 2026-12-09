@@ -24,11 +24,11 @@ public class PlatService {
         this.platRepository = platRepository;
     }
 
-    // Menu affiché aux clients : uniquement les plats disponibles
+    // Menu affiché aux clients : tous les plats, les épuisés sont signalés par le champ `disponible`
     @PreAuthorize("isAuthenticated()")
     @Transactional(readOnly = true)
     public List<Plat> getMenu() {
-        return platRepository.findByDisponibleTrue();
+        return platRepository.findAll();
     }
 
     // Vue de la cuisine : tous les plats, y compris les indisponibles
