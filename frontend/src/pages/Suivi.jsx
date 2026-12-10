@@ -57,11 +57,13 @@ export default function Suivi() {
   const rangActuel = STATUTS_COMMANDE.indexOf(statut)
 
   return (
-    <section style={{ maxWidth: 480, margin: '0 auto', padding: '0 1rem', width: '100%', boxSizing: 'border-box' }}>
-      <h1>Suivi de la commande</h1>
+    // Section plus large que la colonne des statuts : le titre (56px) tient sur une seule ligne
+    <section style={{ maxWidth: 720, margin: '0 auto', padding: '0 1rem', width: '100%', boxSizing: 'border-box' }}>
+      <h1 style={{ whiteSpace: 'nowrap', textAlign: 'center' }}>Suivi de la commande</h1>
+      <div style={{ maxWidth: 480, margin: '0 auto' }}>
       <TempsLivraison />
       {erreur && <p role="alert" style={{ color: 'crimson' }}>{erreur}</p>}
-      <div style={{ display: 'grid', gap: '0.75rem' }}>
+      <div style={{ display: 'grid', gap: '0.75rem', paddingBottom: '2rem' }}>
         {STATUTS_COMMANDE.map((s, rang) =>
           // « Livrée » est remplacé par un bouton tant que le client n'a pas confirmé la réception
           s === 'LIVREE' && statut !== 'LIVREE' ? (
@@ -78,6 +80,7 @@ export default function Suivi() {
             <StatutBox key={s} libelle={LIBELLES[s]} atteint={rangActuel >= rang} />
           ),
         )}
+      </div>
       </div>
     </section>
   )

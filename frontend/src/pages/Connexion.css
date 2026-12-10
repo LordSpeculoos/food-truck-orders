@@ -1,0 +1,130 @@
+/* Page de connexion : fond du thème (comme le tableau de bord), contenu aligné à gauche, colonne étroite */
+.connexion {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 3rem 1rem;
+  text-align: left;
+}
+
+.connexion__bloc {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  gap: 1rem;
+}
+
+.connexion__titre {
+  margin: 0;
+  font-size: 2.6rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--text-h);
+}
+
+.connexion__sous-titre {
+  margin: 0;
+  color: var(--text);
+}
+
+.connexion__sous-titre a {
+  color: var(--text-h);
+}
+
+.connexion__formulaire {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.connexion__champ {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+/* Libellé du mot de passe (colonne 1) ; le lien « oublié » est en colonne 2, sur la même ligne */
+.connexion__champ:has(.connexion__oubli) {
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+
+.connexion__libelle {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.connexion__champ:has(.connexion__oubli) .connexion__saisie {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+.connexion__champ input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  font-size: 1rem;
+}
+
+.connexion__oubli {
+  grid-row: 1;
+  grid-column: 2;
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.connexion__saisie {
+  position: relative;
+  display: block;
+}
+
+.connexion__saisie input {
+  padding-right: 2.75rem;
+}
+
+.connexion__oeil {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.2rem;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.connexion__erreur {
+  margin: 0;
+  color: crimson;
+}
+
+.connexion__bouton {
+  width: 100%;
+  padding: 0.85rem;
+  border: none;
+  border-radius: 8px;
+  background: #0a0a0a;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.connexion__bouton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Seule la fin du titre est en gras ; le reste garde le poids 500 du titre */
+.connexion__titre-gras {
+  font-weight: 700;
+}
