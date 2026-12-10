@@ -14,16 +14,17 @@ cd food-truck-orders
 
 ### 2. Database
 
- **Base H2** : elle est en mémoire, créée au lancement de l'API et vidée à son arrêt. Au démarrage, des comptes et des plats de test sont créés : `admin`, `cuisinier_test` et `client_test`, ainsi que trois plats. Les trois comptes partagent un mot de passe aléatoire : « motdepasse » suivi de 3 chiffres, tiré à chaque démarrage et affiché une seule fois dans la console (ligne « Comptes de démo »). Il n'est donc pas écrit dans ce README. Le compte `admin` existe donc sans variable `ADMIN_*`. Les jetons JWT ne survivent pas à un redémarrage. La console H2 est accessible sur http://localhost:8080/h2-console (URL JDBC `jdbc:h2:mem:foodtruck`, utilisateur `sa`, mot de passe vide).
+ **Base H2** : créée au lancement de l'API et vidée à son arrêt. Au démarrage, des comptes et des plats de test sont créés : `admin`, `cuisinier_test` et `client_test`, ainsi que trois plats. Les trois comptes partagent le même mot de passe aléatoire qui est affiché une seule fois dans la console (ligne « Comptes de démo »). 
+ La console H2 est accessible sur http://localhost:8080/h2-console (URL JDBC `jdbc:h2:mem:foodtruck`, utilisateur `sa`, mot de passe vide).
 
 > **MySQL (facultatif)** : pour utiliser MySQL à la place de H2, il faut une base vide, décommenter les lignes MySQL dans `application.properties` et commenter celles de H2. Les variables `DB_URL`, `DB_USERNAME` et `DB_PASSWORD` sont alors nécessaires (par exemple `jdbc:mysql://localhost:3306/food_truck`). Pensez à déclarer vos variables d'environnement.
 
-### 4. Lancer l'API (http://localhost:8080)
+### 3. Lancer l'API (http://localhost:8080)
 ```bash
 ./mvnw spring-boot:run        # Windows : mvnw.cmd spring-boot:run
 ```
 
-### 5. Lancer le front (http://localhost:5173)
+### 4. Lancer le front (http://localhost:5173)
 ```bash
 cd frontend
 cp .env.example .env.local    # facultatif : VITE_API_URL vaut http://localhost:8080 par défaut
@@ -31,7 +32,7 @@ npm install
 npm run dev
 ```
 
-### 6. Premiers pas
+### 5. Premiers pas
 1. Connectez-vous avec le compte `client_test` et le mot de passe affiché dans la console au démarrage
 2. Connectez-vous sur une autre instance navigateur avec le compte `cuisinier_test` et le même mot de passe
 3. Passez une commande sur l'instance `client_test`
