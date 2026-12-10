@@ -1,76 +1,20 @@
 # Food Truck Orders
 
-Application de commande pour un food truck (projet de formation CDA) : les clients commandent depuis l'application, les cuisiniers voient et traitent les commandes.
+Application de commande pour un food truck (projet de formation CDA) : les clients commandent depuis l'application, les cuisiniers voient et traitent les commandes en direct.
 
-## Fonctionnalités
+## Installation
 
-### Client
-- Inscription et connexion
-- Consultation du menu du jour (les plats épuisés sont signalés et ne peuvent pas être ajoutés)
-- Choix des quantités avec les boutons « + » et « − »
-- Validation de la commande, avec une étape de paiement simulé
-- Envoi de la commande à l'API
-- Suivi de la commande par statut (En attente, En préparation, Prête, Livrée) mis à jour en direct (WebSocket), avec un temps de livraison estimé (factice)
-- Validation de la livraison : quand la commande est prête, le bouton « Valider la livraison » passe la commande à Livrée (route dédiée `PATCH /api/commandes/{id}/livraison`, seule action de statut ouverte au client)
-- Historique des commandes (disponible côté API)
-
-### Cuisinier
-- Tableau de bord des commandes en cours (numéro et contenu de chaque commande), avec les nouvelles commandes et les changements de statut en direct (WebSocket)
-- Passage d'une commande au statut suivant : `EN_ATTENTE` → `EN_PREPARATION` → `PRETE` → `LIVREE`
-- Gestion des plats et de leur disponibilité (disponible côté API)
-
-### Général
-- Temps réel par WebSocket (STOMP, endpoint `/ws`) : la cuisine s'abonne à `/topic/cuisine`, un client à `/topic/commandes/{id}` (uniquement pour ses propres commandes). Si la connexion tombe, le front se reconnecte seul (toutes les 5 secondes) et relit les données pour rattraper les messages manqués
-- Authentification par jeton JWT, conservé dans le `localStorage`
-- Routes protégées par rôle (`CLIENT`, `COOK`, `ADMIN`) et redirection selon le rôle après connexion
-- Déconnexion automatique si l'API répond 401 (jeton expiré ou invalide)
-- Limite des tentatives de connexion : 5 essais ratés par nom d'utilisateur, puis blocage d'1 minute (réponse 429 de l'API, formulaire désactivé côté front)
-- Administration : un administrateur crée les comptes cuisiniers
-- Documentation de l'API avec Swagger et collection Postman
-
-## Limites connues
-
-### Limite des tentatives de connexion
-- Le blocage est appliqué par **nom d'utilisateur**, pas par adresse IP : l'IP n'est pas bloquée, et une même IP peut essayer d'autres comptes sans être limitée.
-- Le formulaire de connexion est désactivé côté front pendant le blocage, mais un **rafraîchissement de la page le réactive**, et le cuisinier ou le client peut renvoyer une tentative. C'est l'API qui fait respecter la limite : elle répond toujours 429 tant que la minute n'est pas écoulée, même avec le bon mot de passe.
-- Le compteur est conservé en mémoire : il est remis à zéro au redémarrage de l'API et n'est pas partagé entre plusieurs instances.
-
-## Prévu
-- Refonte de l'interface (UI)
-- Refonte du tableau de bord cusinier pour le rendre plus détaillé et interactif
-- Notification sound lors d'un changement d'état de la commande/récéption commande
-
-## Stack technique
-
-| Couche | Technologies |
-|---|---|
-| Backend | Java 17, Spring Boot 4.2.0, Spring Web MVC, Spring Data JPA (Hibernate), Spring Validation, Spring Security, WebSocket (STOMP), Lombok |
-| Authentification | JWT (jjwt 0.12.6), expiration 60 minutes |
-| Base de données | MySQL (`mysql-connector-j`), schéma géré par Hibernate (`ddl-auto=update`) ; H2 disponible pour le développement |
-| Documentation API | springdoc-openapi 3.2.1 (Swagger UI), collection Postman |
-| Frontend | React 19, React Router 7, Vite 8, ESLint |
-| Outils | Maven (wrapper fourni), npm, JUnit / Spring Test |
-
-## Prérequis
-
-- JDK 17
-- Node.js `^20.19.0` ou `>=22.12.0` (exigé par Vite 8) et npm
-- MySQL (une base vide et un utilisateur ayant les droits dessus)
-- Git
-
-Maven n'est pas à installer : le wrapper `mvnw` est inclus.
-
-## Installation et lancement
+**Prérequis** : JDK 17, Node.js `^20.19.0` ou `>=22.12.0`, MySQL, Git. Maven n'est pas à installer (le wrapper `mvnw` est inclus).
 
 ### 1. Récupérer le projet
 ```bash
 git clone https://github.com/LordSpeculoos/food-truck-orders
-cd food-truck-eater
+cd food-truck-orders
 ```
 
 ### 2. Créer la base de données
 ```sql
-CREATE DATABASE foodtruckeater CHARACTER SET utf8mb4;
+CREATE DATABASE food_truck CHARACTER SET utf8mb4;
 ```
 
 ### 3. Définir les variables d'environnement
@@ -80,11 +24,11 @@ CREATE DATABASE foodtruckeater CHARACTER SET utf8mb4;
 | `DB_URL` | oui | URL JDBC, par exemple `jdbc:mysql://localhost:3306/food_truck` |
 | `DB_USERNAME` | oui | Utilisateur MySQL |
 | `DB_PASSWORD` | oui | Mot de passe MySQL |
-| `JWT_SECRET` | oui | Secret de signature des jetons, 32 caractères minimum |
-| `ADMIN_USERNAME` | non | Nom du premier administrateur, créé au démarrage s'il n'existe pas |
+| `JWT_SECRET` | oui | Secret de signature des jetons (32 caractères minimum) |
+| `ADMIN_USERNAME` | non | Premier administrateur, créé au démarrage s'il n'existe pas |
 | `ADMIN_PASSWORD` | non | Mot de passe de ce compte |
 
-PowerShell :
+PowerShell (ne commitez jamais ces valeurs) :
 ```powershell
 $env:DB_URL = "jdbc:mysql://localhost:3306/food_truck"
 $env:DB_USERNAME = "<utilisateur>"
@@ -93,7 +37,6 @@ $env:JWT_SECRET = "<au-moins-32-caracteres-aleatoires>"
 $env:ADMIN_USERNAME = "admin"
 $env:ADMIN_PASSWORD = "<mot-de-passe-admin>"
 ```
-Ne commitez jamais ces valeurs.
 
 ### 4. Lancer l'API (http://localhost:8080)
 ```bash
@@ -114,54 +57,51 @@ npm run dev
 3. Créez des plats (`POST /api/plats`) avec le compte cuisinier ou administrateur.
 4. Inscrivez un client (`POST /api/users/register`), connectez-vous et passez une commande.
 
-## Tests et qualité
+## Rôles et fonctionnalités
 
-```bash
-./mvnw test                   # tests du backend
-cd frontend
-npm run lint                  # ESLint
-npm run build                 # build de production
-```
+| Rôle | Fonctionnalités |
+|---|---|
+| `CLIENT` (attribué à toute inscription publique) | Inscription et connexion<br>Menu du jour (plats épuisés signalés et non commandables)<br>Choix des quantités, paiement simulé, envoi de la commande<br>Suivi en direct : En attente, En préparation, Prête, Livrée (temps de livraison estimé factice)<br>Validation de la livraison quand la commande est prête (`PATCH /api/commandes/{id}/livraison`)<br>Historique des commandes (côté API) |
+| `COOK` | Tout ce que fait un client, plus :<br>Tableau de bord en direct des commandes en cours<br>Passage au statut suivant : `EN_ATTENTE` → `EN_PREPARATION` → `PRETE` → `LIVREE`<br>Gestion des plats et de leur disponibilité (côté API) |
+| `ADMIN` | Droits du cuisinier, plus la création et la liste des comptes cuisiniers |
 
-## Documentation de l'API
+**Sécurité et temps réel**
+- Authentification par jeton JWT (60 minutes) conservé dans le `localStorage`. Déconnexion automatique sur réponse 401.
+- WebSocket STOMP (`/ws`) : la cuisine s'abonne à `/topic/cuisine`, un client à `/topic/commandes/{id}` (ses commandes uniquement). En cas de coupure, le front se reconnecte toutes les 5 secondes et relit les données.
+- Limite de connexion : 5 essais ratés par nom d'utilisateur, puis blocage d'une minute (réponse 429).
+
+## Stack technique
+
+| Couche | Technologies |
+|---|---|
+| Backend | Java 17, Spring Boot 4.2.0, Spring Data JPA, Spring Security, WebSocket (STOMP), Lombok |
+| Authentification | JWT (jjwt 0.12.6) |
+| Base de données | MySQL (schéma géré par Hibernate, `ddl-auto=update`) ; H2 pour le développement |
+| Frontend | React 19, React Router 7, Vite 8, ESLint |
+| Documentation et tests | springdoc-openapi (Swagger), Postman, JUnit / Spring Test |
+
+## Documentation et tests
 
 - Swagger UI : http://localhost:8080/swagger-ui.html
-- Collection Postman : dossier [postman/](postman/)
-
-## Rôles
-
-| Rôle | Droits |
-|---|---|
-| `CLIENT` | Voir le menu, commander pour lui-même, suivre ses commandes. Rôle attribué à toute inscription publique. |
-| `COOK` | Tout ce que fait un client, plus la file de la cuisine, le changement de statut des commandes et la gestion des plats. |
-| `ADMIN` | Droits du cuisinier, plus la création et la liste des comptes cuisiniers. |
+- Collection Postman : [postman/](postman/)
+- Tests : `./mvnw test` (backend), `npm run lint` et `npm run build` (dans `frontend/`)
 
 ## Structure du projet
 
 ```
-food-truck-eater/
-├── src/main/java/com/specu/food_truck_eater/   # API Spring Boot
-│   ├── config/         # sécurité, CORS, WebSocket
-│   ├── controller/     # endpoints REST
-│   ├── service/        # logique métier
-│   ├── model/          # entités JPA
-│   ├── repository/     # accès aux données
-│   ├── security/       # JWT et filtres
-│   └── dto/            # objets d'échange
-├── frontend/src/       # application React
-│   ├── api/            # appels à l'API
-│   ├── context/        # contexte d'authentification
-│   ├── components/     # composants réutilisables
-│   └── pages/          # pages (connexion, menu, paiement, suivi, cuisine)
-└── postman/            # collection Postman
+food-truck-orders/
+├── src/main/java/com/specu/food_truck_eater/   # API : config, controller, service, model, repository, security, dto
+├── frontend/src/                               # React : api, context, components, pages
+└── postman/                                    # collection Postman
 ```
+
+## Limites connues
+
+- Le jeton JWT dans le `localStorage` est lisible par un script injecté (faille XSS).
+- La limite de connexion est appliquée par nom d'utilisateur, pas par IP. Le compteur est en mémoire : remis à zéro au redémarrage et non partagé entre instances. Un rafraîchissement de la page réactive le formulaire, mais l'API répond 429 jusqu'à la fin du blocage.
 
 ## Dépannage
 
-- **Le backend ne démarre pas** : vérifiez que les variables `DB_*` et `JWT_SECRET` sont définies dans le terminal qui lance Maven, et que `JWT_SECRET` fait au moins 32 caractères.
-- **Erreur CORS dans le navigateur** : seule l'origine `http://localhost:5173` est autorisée. Lancez le front sur ce port.
-- **Redirection vers la page de connexion** : le jeton dure 60 minutes, reconnectez-vous.
-
-## Contribution
-
-Travaillez sur une branche dédiée (par exemple `feature/...`) et ouvrez une pull request vers `main`.
+- **Le backend ne démarre pas** : vérifiez que `DB_*` et `JWT_SECRET` (32 caractères minimum) sont définis dans le terminal qui lance Maven.
+- **Erreur CORS** : seule l'origine `http://localhost:5173` est autorisée.
+- **Redirection vers la connexion** : le jeton a expiré, reconnectez-vous.
