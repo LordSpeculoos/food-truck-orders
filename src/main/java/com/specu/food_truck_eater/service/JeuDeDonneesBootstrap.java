@@ -1,6 +1,7 @@
 package com.specu.food_truck_eater.service;
 
 import java.math.BigDecimal;
+import java.security.SecureRandom;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +27,13 @@ public class JeuDeDonneesBootstrap implements ApplicationRunner {
 
     static final String CLIENT_USERNAME = "client_test";
     static final String CUISINIER_USERNAME = "cuisinier_test";
-    static final String MOT_DE_PASSE = "motdepasse123";
+    static final String ADMIN_USERNAME = "admin";
+    // Mot de passe commun à tous les comptes de démo : « motdepasse » suivi de 3 chiffres tirés au hasard à chaque démarrage
+    static final String MOT_DE_PASSE_BASE = "motdepasse";
+    private static final SecureRandom ALEATOIRE = new SecureRandom();
+
+    // Commun à tous les comptes de démo ; l'utilisateur de démo le lit dans la console au démarrage
+    private String motDePasse;
 
     private final UserRepository userRepository;
     private final UserService userService;
@@ -43,8 +50,12 @@ public class JeuDeDonneesBootstrap implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        motDePasse = MOT_DE_PASSE_BASE + String.format("%03d", ALEATOIRE.nextInt(1000));
+        log.info("Comptes de démo (admin, cuisinier_test, client_test) : mot de passe « {} »", motDePasse);
+
         creerUtilisateurSiAbsent(CLIENT_USERNAME, Role.CLIENT);
         creerUtilisateurSiAbsent(CUISINIER_USERNAME, Role.COOK);
+        creerUtilisateurSiAbsent(ADMIN_USERNAME, Role.ADMIN);
 
         if (platRepository.count() == 0) {
             platRepository.save(plat("Burger", "Boeuf, cheddar", "9.50", true));
@@ -58,7 +69,7 @@ public class JeuDeDonneesBootstrap implements ApplicationRunner {
         if (userRepository.existsByUsername(username)) {
             return;
         }
-        userService.creerCompte(username, MOT_DE_PASSE, role);
+        userService.creerCompte(username, motDePasse, role);
         log.info("Jeu de données H2 : compte {} '{}' créé", role, username);
     }
 

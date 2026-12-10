@@ -1,6 +1,7 @@
 package com.specu.food_truck_eater;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
@@ -54,5 +55,19 @@ class JwtServiceTests {
     @Test
     void constructeur_refuseUnSecretTropCourt() {
         assertThrows(IllegalStateException.class, () -> new JwtService("trop-court", 60));
+    }
+
+    @Test
+    void sansSecret_surH2_unCleAleatoireEstGeneree() {
+        JwtService sansCle = new JwtService("", 60, "jdbc:h2:mem:test");
+
+        String jeton = sansCle.genererToken("chef", Role.COOK);
+
+        assertEquals("chef", sansCle.lireClaims(jeton).getSubject());
+    }
+
+    @Test
+    void sansSecret_horsH2_estRefuse() {
+        assertThrows(IllegalStateException.class, () -> new JwtService("", 60, "jdbc:mysql://localhost:3306/x"));
     }
 }
