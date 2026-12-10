@@ -2,6 +2,12 @@
 
 Application de commande pour un food truck (projet de formation CDA) : les clients commandent depuis l'application, les cuisiniers voient et traitent les commandes en direct.
 
+<p align="center">
+  <img src="docs/images/menu-client.png" width="30%" alt="Menu du jour côté client">
+  <img src="docs/images/suivi-commande.png" width="30%" alt="Suivi de commande">
+  <img src="docs/images/dashboard-cuisinier.png" width="30%" alt="Tableau de bord du cuisinier">
+</p>
+
 ## Installation
 
 **Prérequis** : JDK 17, Node.js `^20.19.0` ou `>=22.12.0`, Git. Maven n'est pas à installer (le wrapper `mvnw` est inclus). Aucune base de données à installer : le projet utilise H2 en mémoire.
