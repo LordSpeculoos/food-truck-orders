@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import com.specu.food_truck_eater.dto.CommandeRequest;
 import com.specu.food_truck_eater.dto.CommandeResponse;
 import com.specu.food_truck_eater.dto.StatutRequest;
+import com.specu.food_truck_eater.model.StatutCommande;
 import com.specu.food_truck_eater.service.CommandeService;
 
 // Les règles de rôle et de propriété sont dans CommandeService (@PreAuthorize)
@@ -39,6 +40,12 @@ public class CommandeController {
     @GetMapping("/file-cuisine")
     public List<CommandeResponse> getFileCuisine() {
         return commandeService.getFileCuisine().stream().map(CommandeResponse::depuis).toList();
+    }
+
+    // Commandes d'un seul statut (EN_ATTENTE, EN_PREPARATION, PRETE ou LIVREE), les plus anciennes d'abord
+    @GetMapping("/statut/{statut}")
+    public List<CommandeResponse> getCommandesParStatut(@PathVariable StatutCommande statut) {
+        return commandeService.getCommandesParStatut(statut).stream().map(CommandeResponse::depuis).toList();
     }
 
     @GetMapping("/utilisateurs/{userId}")

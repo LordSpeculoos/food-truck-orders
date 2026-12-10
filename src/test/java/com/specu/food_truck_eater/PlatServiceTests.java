@@ -111,12 +111,12 @@ class PlatServiceTests {
 
 		platService.changerDisponibilite(plat.getId(), false);
 		connecter("client-test", "CLIENT");
-		assertTrue(platService.getMenu().stream().noneMatch(p -> p.getId().equals(plat.getId())));
+		assertTrue(platService.getMenu().stream().anyMatch(p -> p.getId().equals(plat.getId()) && !p.isDisponible()));
 
 		connecter("cuisine-test", "COOK");
 		platService.changerDisponibilite(plat.getId(), true);
 		connecter("client-test", "CLIENT");
-		assertTrue(platService.getMenu().stream().anyMatch(p -> p.getId().equals(plat.getId())));
+		assertTrue(platService.getMenu().stream().anyMatch(p -> p.getId().equals(plat.getId()) && p.isDisponible()));
 	}
 
 	@Test

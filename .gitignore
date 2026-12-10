@@ -43,3 +43,4 @@ postman/environments/*.local.yaml
 # Node (futur front)
 node_modules/
 dist/
+postman/environments/*.local.yaml
