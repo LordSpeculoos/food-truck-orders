@@ -168,6 +168,31 @@ class CommandeServiceTests {
 	}
 
 	@Test
+	void getCommandesParStatut_neRenvoieQueLeStatutDemande() {
+		User user = clientConnecte();
+		Plat burger = nouveauPlat("Burger", "9.50", true);
+		List<LigneCommandeRequest> lignes = List.of(new LigneCommandeRequest(burger.getId(), 1));
+
+		Commande enAttente = commandeService.passerCommande(user.getId(), lignes);
+		Commande prete = commandeService.passerCommande(user.getId(), lignes);
+		connecter("cuisine-test", "COOK");
+		commandeService.changerStatut(prete.getId(), StatutCommande.EN_PREPARATION);
+		commandeService.changerStatut(prete.getId(), StatutCommande.PRETE);
+
+		List<Commande> pretes = commandeService.getCommandesParStatut(StatutCommande.PRETE);
+
+		assertTrue(pretes.stream().anyMatch(c -> c.getId().equals(prete.getId())));
+		assertTrue(pretes.stream().noneMatch(c -> c.getId().equals(enAttente.getId())));
+	}
+
+	@Test
+	void getCommandesParStatut_refuseUnClient() {
+		clientConnecte();
+
+		assertThrows(AccessDeniedException.class, () -> commandeService.getCommandesParStatut(StatutCommande.PRETE));
+	}
+
+	@Test
 	void getFileCuisine_refuseUnClient() {
 		clientConnecte();
 

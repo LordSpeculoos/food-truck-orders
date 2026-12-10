@@ -53,3 +53,9 @@
 .plat-carte__ajouter:disabled {
   cursor: not-allowed;
 }
+
+.plat-carte__stock {
+  padding: 0.4rem 0.75rem;
+  white-space: nowrap;
+  cursor: pointer;
+}

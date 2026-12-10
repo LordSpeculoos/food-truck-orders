@@ -38,3 +38,57 @@
 .commande-cuisine__avancer:disabled {
   cursor: not-allowed;
 }
+
+/* Carte centrée : le badge « NEW » occupe la colonne de gauche, une colonne vide équilibre la droite */
+.commande-ligne {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr 3.5rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.commande-ligne > .commande-cuisine {
+  grid-column: 2;
+}
+
+.commande-cuisine__badge {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Une ligne de plat : petit « v » à gauche (à la place de la puce), puis le texte (gris, vert une fois coché) */
+.commande-cuisine__lignes {
+  list-style: none;
+  padding-left: 0;
+}
+
+.commande-cuisine__ligne {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.commande-cuisine__coche {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: #9ca3af;
+  color: #fff;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.commande-cuisine__coche--active {
+  background: #16a34a;
+}

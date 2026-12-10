@@ -94,6 +94,13 @@ public class CommandeService {
                 List.of(StatutCommande.EN_ATTENTE, StatutCommande.EN_PREPARATION));
     }
 
+    // Commandes d'un statut donné, les plus anciennes d'abord
+    @PreAuthorize("hasAnyRole('COOK','ADMIN')")
+    @Transactional(readOnly = true)
+    public List<Commande> getCommandesParStatut(StatutCommande statut) {
+        return commandeRepository.findByStatutOrderByHeureDePassationAsc(statut);
+    }
+
     @PreAuthorize("hasRole('ADMIN') or (hasRole('CLIENT') and @securite.estSoiMeme(authentication, #userId))")
     @Transactional(readOnly = true)
     public List<Commande> getHistorique(Long userId) {
