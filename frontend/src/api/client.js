@@ -3,10 +3,11 @@ import { effacerSession, lireToken } from './session.js'
 
 // Erreur renvoyée par l'API. Le backend répond avec un message texte (404, 400) ou vide (401, 403).
 export class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, retryAfter) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.retryAfter = retryAfter // secondes (en-tête Retry-After, réponses 429)
   }
 }
 
@@ -45,7 +46,8 @@ export async function requete(chemin, { method = 'GET', body, auth = true, query
 
   if (!reponse.ok) {
     const message = (await reponse.text()) || reponse.statusText
-    throw new ApiError(reponse.status, message)
+    const retryAfter = Number(reponse.headers.get('Retry-After')) || undefined
+    throw new ApiError(reponse.status, message, retryAfter)
   }
 
   if (reponse.status === 204) return null

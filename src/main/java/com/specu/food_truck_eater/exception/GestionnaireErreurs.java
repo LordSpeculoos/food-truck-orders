@@ -1,5 +1,6 @@
 package com.specu.food_truck_eater.exception;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -12,6 +13,14 @@ public class GestionnaireErreurs {
     @ExceptionHandler(RessourceIntrouvableException.class)
     public ResponseEntity<String> ressourceIntrouvable(RessourceIntrouvableException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+    }
+
+    // 429 avec Retry-After (en secondes) : trop de connexions ratées
+    @ExceptionHandler(TropDeTentativesException.class)
+    public ResponseEntity<String> tropDeTentatives(TropDeTentativesException e) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(e.getSecondesRestantes()))
+                .body(e.getMessage());
     }
 
     @ExceptionHandler(OperationInvalideException.class)

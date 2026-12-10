@@ -2,6 +2,7 @@ package com.specu.food_truck_eater;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -54,6 +55,24 @@ class AuthControllerTests {
 
         mvc.perform(post("/api/auth/login").contentType("application/json").content(corps))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void login_bloquePendantUneMinuteApresCinqEchecs() throws Exception {
+        String nom = nomUnique();
+        userService.registerUser(nom, "motdepasse123");
+        String mauvais = "{\"username\":\"" + nom + "\",\"motDePasse\":\"mauvais-mot-de-passe\"}";
+        String bon = "{\"username\":\"" + nom + "\",\"motDePasse\":\"motdepasse123\"}";
+
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/auth/login").contentType("application/json").content(mauvais))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        // 6e essai : bloqué, même avec le bon mot de passe
+        mvc.perform(post("/api/auth/login").contentType("application/json").content(bon))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().exists("Retry-After"));
     }
 
     @Test
