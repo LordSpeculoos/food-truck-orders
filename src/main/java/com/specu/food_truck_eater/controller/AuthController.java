@@ -11,6 +11,7 @@ import com.specu.food_truck_eater.dto.AuthResponse;
 import com.specu.food_truck_eater.dto.LoginRequest;
 import com.specu.food_truck_eater.model.User;
 import com.specu.food_truck_eater.security.JwtService;
+import com.specu.food_truck_eater.security.LimiteurConnexions;
 import com.specu.food_truck_eater.service.UserService;
 
 // Login public (permitAll dans SecurityConfig) : vérifie le mot de passe, renvoie un jeton JWT
@@ -21,20 +22,31 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final UserService userService;
+    private final LimiteurConnexions limiteurConnexions;
 
     public AuthController(AuthenticationManager authenticationManager,
                           JwtService jwtService,
-                          UserService userService) {
+                          UserService userService,
+                          LimiteurConnexions limiteurConnexions) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userService = userService;
+        this.limiteurConnexions = limiteurConnexions;
     }
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest requete) {
-        // Lève AuthenticationException si le nom ou le mot de passe sont incorrects
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(requete.username(), requete.motDePasse()));
+        // Lève TropDeTentativesException (429) si les 5 essais sont épuisés, avant même de tester le mot de passe
+        limiteurConnexions.verifier(requete.username());
+        try {
+            // Lève AuthenticationException si le nom ou le mot de passe sont incorrects
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(requete.username(), requete.motDePasse()));
+        } catch (AuthenticationException e) {
+            limiteurConnexions.enregistrerEchec(requete.username());
+            throw e;
+        }
+        limiteurConnexions.reinitialiser(requete.username());
 
         User user = userService.getUserByUsername(requete.username()).orElseThrow();
         String jeton = jwtService.genererToken(user.getUsername(), user.getRole());

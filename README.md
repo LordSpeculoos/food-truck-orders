@@ -22,8 +22,16 @@ Application de commande pour un food truck (projet de formation CDA) : les clien
 - Authentification par jeton JWT, conservé dans le `localStorage`
 - Routes protégées par rôle (`CLIENT`, `COOK`, `ADMIN`) et redirection selon le rôle après connexion
 - Déconnexion automatique si l'API répond 401 (jeton expiré ou invalide)
+- Limite des tentatives de connexion : 5 essais ratés par nom d'utilisateur, puis blocage d'1 minute (réponse 429 de l'API, formulaire désactivé côté front)
 - Administration : un administrateur crée les comptes cuisiniers
 - Documentation de l'API avec Swagger et collection Postman
+
+## Limites connues
+
+### Limite des tentatives de connexion
+- Le blocage est appliqué par **nom d'utilisateur**, pas par adresse IP : l'IP n'est pas bloquée, et une même IP peut essayer d'autres comptes sans être limitée.
+- Le formulaire de connexion est désactivé côté front pendant le blocage, mais un **rafraîchissement de la page le réactive**, et le cuisinier ou le client peut renvoyer une tentative. C'est l'API qui fait respecter la limite : elle répond toujours 429 tant que la minute n'est pas écoulée, même avec le bon mot de passe.
+- Le compteur est conservé en mémoire : il est remis à zéro au redémarrage de l'API et n'est pas partagé entre plusieurs instances.
 
 ## Prévu
 - Refonte de l'interface (UI)
