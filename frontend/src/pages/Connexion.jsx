@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api'
 import { useAuth } from '../context/useAuth.js'
 import { routeAccueil } from '../utils/roles.js'
+import './Connexion.css'
 
 export default function Connexion() {
   const { session, login } = useAuth()
@@ -11,6 +12,7 @@ export default function Connexion() {
   // Champs contrôlés
   const [username, setUsername] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
+  const [voirMotDePasse, setVoirMotDePasse] = useState(false)
   // États d'interface
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
   const [erreur, setErreur] = useState('')
@@ -50,38 +52,60 @@ export default function Connexion() {
   }
 
   return (
-    <form onSubmit={soumettre} style={{ maxWidth: 320, margin: '4rem auto', display: 'grid', gap: '0.75rem' }}>
-      <h1>Connexion</h1>
+    <section className="connexion">
+      <div className="connexion__bloc">
+        <h1 className="connexion__titre">Bienvenue <br></br> chez <br></br> <span className="connexion__titre-gras">Food Truck!</span></h1>
+        <p className="connexion__sous-titre">
+          Vous n'avez pas de compte ? <Link to="/inscription">S'inscrire</Link>
+        </p>
 
-      <label>
-        Nom d'utilisateur
-        <input
-          type="text"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          autoComplete="username"
-          required
-          disabled={bloque}
-        />
-      </label>
+        <form onSubmit={soumettre} className="connexion__formulaire">
+          <label className="connexion__champ">
+            <span>Nom d'utilisateur</span>
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
+              required
+              disabled={bloque}
+            />
+          </label>
 
-      <label>
-        Mot de passe
-        <input
-          type="password"
-          value={motDePasse}
-          onChange={(e) => setMotDePasse(e.target.value)}
-          autoComplete="current-password"
-          required
-          disabled={bloque}
-        />
-      </label>
+          <label className="connexion__champ">
+            <span className="connexion__libelle">Mot de passe</span>
+            <span className="connexion__saisie">
+              <input
+                type={voirMotDePasse ? 'text' : 'password'}
+                value={motDePasse}
+                onChange={(e) => setMotDePasse(e.target.value)}
+                autoComplete="current-password"
+                required
+                disabled={bloque}
+              />
+              <button
+                type="button"
+                className="connexion__oeil"
+                aria-label={voirMotDePasse ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                onClick={() => setVoirMotDePasse((v) => !v)}
+              >
+                👁
+              </button>
+            </span>
+            {/* Après le champ dans l'ordre de tabulation ; placé sur la ligne du libellé par CSS.
+                Pas encore de fonctionnalité : lien sans destination */}
+            <a href="#" className="connexion__oubli" onClick={(e) => e.preventDefault()}>
+              Mot de passe oublié ?
+            </a>
+          </label>
 
-      {erreur && <p role="alert" style={{ color: 'crimson', margin: 0 }}>{erreur}</p>}
+          {erreur && <p role="alert" className="connexion__erreur">{erreur}</p>}
 
-      <button type="submit" disabled={envoiEnCours || bloque}>
-        {envoiEnCours ? 'Connexion…' : 'Se connecter'}
-      </button>
-    </form>
+          <button type="submit" className="connexion__bouton" disabled={envoiEnCours || bloque}>
+            {envoiEnCours ? 'Connexion…' : 'Se connecter'}
+          </button>
+        </form>
+      </div>
+    </section>
   )
 }

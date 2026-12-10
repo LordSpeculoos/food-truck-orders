@@ -5,6 +5,7 @@ import RouteProtegee from './components/RouteProtegee.jsx'
 import { useAuth } from './context/useAuth.js'
 import AjouterPlat from './pages/AjouterPlat.jsx'
 import Connexion from './pages/Connexion.jsx'
+import Inscription from './pages/Inscription.jsx'
 import GererStock from './pages/GererStock.jsx'
 import Menu from './pages/Menu.jsx'
 import Paiement from './pages/Paiement.jsx'
@@ -23,6 +24,7 @@ function App() {
     <Routes>
       {/* Publique */}
       <Route path="/login" element={<Connexion />} />
+      <Route path="/inscription" element={<Inscription />} />
 
       {/* Utilisateurs connectés */}
       <Route element={<RouteProtegee />}>

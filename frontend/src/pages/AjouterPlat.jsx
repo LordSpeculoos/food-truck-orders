@@ -47,53 +47,78 @@ export default function AjouterPlat() {
     }
   }
 
+  // Libellé au-dessus de son champ, aligné à gauche
+  const etiquette = { display: 'grid', gap: '0.4rem', textAlign: 'left' }
+  const champ = { width: '100%', boxSizing: 'border-box' }
+
+  // Prix : chiffres uniquement, avec un seul séparateur décimal (virgule ou point)
+  function filtrerPrix(valeur) {
+    const chiffres = valeur.replace(/[^0-9.,]/g, '')
+    const position = chiffres.search(/[.,]/)
+    if (position < 0) return chiffres
+    return chiffres.slice(0, position + 1) + chiffres.slice(position + 1).replace(/[.,]/g, '')
+  }
+
+  // Bouton actif seulement si le nom et un prix positif sont saisis
+  const prixValide = Number(prix.trim().replace(',', '.')) > 0
+  const formulaireComplet = nom.trim() !== '' && prixValide
+
   return (
-    <form onSubmit={soumettre} style={{ maxWidth: 420, margin: '0 auto', padding: '0 1rem', width: '100%', boxSizing: 'border-box', display: 'grid', gap: '0.75rem' }}>
+    <section style={{ padding: '0 1rem 1rem', width: '100%', boxSizing: 'border-box' }}>
       <p style={{ margin: 0, textAlign: 'left' }}>
         <Link to="/cuisine">← Tableau de bord</Link>
       </p>
-      <h1>Ajouter un plat à la carte</h1>
 
-      <label>
-        Nom
-        <input
-          type="text"
-          value={nom}
-          onChange={(e) => setNom(e.target.value)}
-          minLength={NOM_MIN}
-          maxLength={NOM_MAX}
-          required
-        />
-      </label>
+      {/* Titre et formulaire centrés ; le titre (56px) tient sur une seule ligne */}
+      <div style={{ maxWidth: 720, margin: '0 auto' }}>
+      <h1 style={{ whiteSpace: 'nowrap', textAlign: 'center' }}>Ajouter un plat à la carte</h1>
 
-      <label>
-        Description
-        <textarea
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          maxLength={DESCRIPTION_MAX}
-          rows={3}
-        />
-      </label>
+      <form onSubmit={soumettre} style={{ maxWidth: 420, margin: '0 auto', display: 'grid', gap: '0.75rem' }}>
+        <label style={etiquette}>
+          Nom
+          <input
+            type="text"
+            style={champ}
+            value={nom}
+            onChange={(e) => setNom(e.target.value)}
+            minLength={NOM_MIN}
+            maxLength={NOM_MAX}
+            required
+          />
+        </label>
 
-      <label>
-        Prix (€)
-        <input
-          type="text"
-          inputMode="decimal"
-          value={prix}
-          onChange={(e) => setPrix(e.target.value)}
-          placeholder="9,50"
-          required
-        />
-      </label>
+        <label style={etiquette}>
+          Description
+          <textarea
+            style={champ}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            maxLength={DESCRIPTION_MAX}
+            rows={3}
+          />
+        </label>
 
-      {erreur && <p role="alert" style={{ color: 'crimson', margin: 0 }}>{erreur}</p>}
-      {confirmation && <p role="status" style={{ color: '#16a34a', margin: 0 }}>{confirmation}</p>}
+        <label style={etiquette}>
+          Prix (€)
+          <input
+            type="text"
+            style={champ}
+            inputMode="decimal"
+            value={prix}
+            onChange={(e) => setPrix(filtrerPrix(e.target.value))}
+            placeholder="9,50"
+            required
+          />
+        </label>
 
-      <button type="submit" disabled={envoiEnCours}>
-        {envoiEnCours ? 'Ajout…' : 'Ajouter le plat'}
-      </button>
-    </form>
+        {erreur && <p role="alert" style={{ color: 'crimson', margin: 0 }}>{erreur}</p>}
+        {confirmation && <p role="status" style={{ color: '#16a34a', margin: 0 }}>{confirmation}</p>}
+
+        <button type="submit" disabled={envoiEnCours || !formulaireComplet}>
+          {envoiEnCours ? 'Ajout…' : 'Ajouter le plat'}
+        </button>
+      </form>
+      </div>
+    </section>
   )
 }
