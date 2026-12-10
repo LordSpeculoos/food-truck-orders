@@ -13,11 +13,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.specu.food_truck_eater.event.StatutCommandeChange;
 import com.specu.food_truck_eater.exception.OperationInvalideException;
 import com.specu.food_truck_eater.exception.RessourceIntrouvableException;
 import com.specu.food_truck_eater.model.Commande;
@@ -33,11 +36,13 @@ import com.specu.food_truck_eater.service.LigneCommandeRequest;
 // Chaque test est annulé en fin d'exécution (@Transactional) : la base n'est pas polluée.
 @SpringBootTest
 @Transactional
+@RecordApplicationEvents
 class CommandeServiceTests {
 
 	@Autowired CommandeService commandeService;
 	@Autowired UserRepository userRepository;
 	@Autowired PlatRepository platRepository;
+	@Autowired ApplicationEvents evenements;
 
 	@AfterEach
 	void deconnecter() {
@@ -165,6 +170,68 @@ class CommandeServiceTests {
 		for (int i = 1; i < file.size(); i++) {
 			assertTrue(!file.get(i - 1).getHeureDePassation().isAfter(file.get(i).getHeureDePassation()));
 		}
+	}
+
+	@Test
+	void passerCommande_publieLaNouvelleCommandePourLaCuisine() {
+		User user = clientConnecte();
+		Plat burger = nouveauPlat("Burger", "9.50", true);
+
+		Commande commande = commandeService.passerCommande(user.getId(),
+				List.of(new LigneCommandeRequest(burger.getId(), 1)));
+
+		assertTrue(evenements.stream(StatutCommandeChange.class).anyMatch(e ->
+				e.commande().id().equals(commande.getId()) && e.commande().statut() == StatutCommande.EN_ATTENTE));
+	}
+
+	// Commande du client connecté, amenée au statut demandé par la cuisine, puis le client est reconnecté
+	private Commande commandeAuStatut(User user, StatutCommande... etapes) {
+		Plat burger = nouveauPlat("Burger", "9.50", true);
+		Commande commande = commandeService.passerCommande(user.getId(),
+				List.of(new LigneCommandeRequest(burger.getId(), 1)));
+		connecter("cuisine-test", "COOK");
+		for (StatutCommande etape : etapes) {
+			commandeService.changerStatut(commande.getId(), etape);
+		}
+		connecter(user.getUsername(), "CLIENT");
+		return commande;
+	}
+
+	@Test
+	void validerLivraison_leProprietairePasseUneCommandePreteEnLivree() {
+		User user = clientConnecte();
+		Commande commande = commandeAuStatut(user, StatutCommande.EN_PREPARATION, StatutCommande.PRETE);
+
+		Commande livree = commandeService.validerLivraison(commande.getId());
+
+		assertEquals(StatutCommande.LIVREE, livree.getStatut());
+	}
+
+	@Test
+	void validerLivraison_refuseUneCommandeNonPrete() {
+		User user = clientConnecte();
+		Commande commande = commandeAuStatut(user, StatutCommande.EN_PREPARATION);
+
+		assertThrows(OperationInvalideException.class, () -> commandeService.validerLivraison(commande.getId()));
+	}
+
+	@Test
+	void validerLivraison_refuseUnAutreClient() {
+		User proprietaire = clientConnecte();
+		Commande commande = commandeAuStatut(proprietaire, StatutCommande.EN_PREPARATION, StatutCommande.PRETE);
+		User autre = nouvelUtilisateur();
+		connecter(autre.getUsername(), "CLIENT");
+
+		assertThrows(AccessDeniedException.class, () -> commandeService.validerLivraison(commande.getId()));
+	}
+
+	@Test
+	void changerStatut_resteInterditAuClient() {
+		User user = clientConnecte();
+		Commande commande = commandeAuStatut(user, StatutCommande.EN_PREPARATION, StatutCommande.PRETE);
+
+		assertThrows(AccessDeniedException.class,
+				() -> commandeService.changerStatut(commande.getId(), StatutCommande.LIVREE));
 	}
 
 	@Test

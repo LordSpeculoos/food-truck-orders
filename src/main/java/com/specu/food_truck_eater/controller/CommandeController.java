@@ -43,6 +43,12 @@ public class CommandeController {
     }
 
     // Commandes d'un seul statut (EN_ATTENTE, EN_PREPARATION, PRETE ou LIVREE), les plus anciennes d'abord
+    // Le client confirme la réception de sa commande : seule transition qu'il peut faire (PRETE -> LIVREE)
+    @PatchMapping("/{id}/livraison")
+    public CommandeResponse validerLivraison(@PathVariable Long id) {
+        return CommandeResponse.depuis(commandeService.validerLivraison(id));
+    }
+
     @GetMapping("/statut/{statut}")
     public List<CommandeResponse> getCommandesParStatut(@PathVariable StatutCommande statut) {
         return commandeService.getCommandesParStatut(statut).stream().map(CommandeResponse::depuis).toList();

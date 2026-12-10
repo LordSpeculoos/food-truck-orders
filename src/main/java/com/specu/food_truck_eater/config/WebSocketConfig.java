@@ -8,18 +8,22 @@ import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
 import com.specu.food_truck_eater.security.JwtService;
+import com.specu.food_truck_eater.security.SecuriteCommande;
 import com.specu.food_truck_eater.security.StompAuthInterceptor;
 
-// WebSocket STOMP : la cuisine s'abonne à /topic/cuisine pour recevoir les changements de statut.
+// WebSocket STOMP : la cuisine s'abonne à /topic/cuisine (changements de statut et nouvelles commandes),
+// un client à /topic/commandes/{id} pour suivre sa commande.
 // Le handshake (/ws) est public ; l'authentification se fait sur la trame CONNECT (voir StompAuthInterceptor).
 @Configuration
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final JwtService jwtService;
+    private final SecuriteCommande securite;
 
-    public WebSocketConfig(JwtService jwtService) {
+    public WebSocketConfig(JwtService jwtService, SecuriteCommande securite) {
         this.jwtService = jwtService;
+        this.securite = securite;
     }
 
     @Override
@@ -36,6 +40,6 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
-        registration.interceptors(new StompAuthInterceptor(jwtService));
+        registration.interceptors(new StompAuthInterceptor(jwtService, securite));
     }
 }

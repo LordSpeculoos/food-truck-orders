@@ -19,16 +19,20 @@ import io.jsonwebtoken.Claims;
 // Contrôle les trames STOMP entrantes :
 // - CONNECT : un JWT valide est obligatoire (en-tête natif "Authorization: Bearer ...")
 // - SUBSCRIBE sur /topic/cuisine : réservé à COOK et ADMIN
+// - SUBSCRIBE sur /topic/commandes/{id} : COOK, ADMIN, ou le client propriétaire de la commande
 public class StompAuthInterceptor implements ChannelInterceptor {
 
     static final String TOPIC_CUISINE = "/topic/cuisine";
+    static final String PREFIXE_TOPIC_COMMANDE = "/topic/commandes/";
     private static final String PREFIXE = "Bearer ";
     private static final String CLE_AUTHENTIFICATION = "authentification";
 
     private final JwtService jwtService;
+    private final SecuriteCommande securite;
 
-    public StompAuthInterceptor(JwtService jwtService) {
+    public StompAuthInterceptor(JwtService jwtService, SecuriteCommande securite) {
         this.jwtService = jwtService;
+        this.securite = securite;
     }
 
     @Override
@@ -65,7 +69,31 @@ public class StompAuthInterceptor implements ChannelInterceptor {
             }
         }
 
+        if (StompCommand.SUBSCRIBE.equals(accessor.getCommand())
+                && accessor.getDestination() != null
+                && accessor.getDestination().startsWith(PREFIXE_TOPIC_COMMANDE)) {
+            if (!peutSuivreCommande(authentificationDe(accessor), accessor.getDestination())) {
+                throw new AccessDeniedException("Abonnement réservé à la cuisine ou au propriétaire de la commande");
+            }
+        }
+
         return message;
+    }
+
+    // Cuisine : toute commande ; client : seulement la sienne ; identifiant non numérique : refusé
+    private boolean peutSuivreCommande(Authentication authentification, String destination) {
+        if (authentification == null) {
+            return false;
+        }
+        if (estCuisine(authentification)) {
+            return true;
+        }
+        try {
+            Long id = Long.valueOf(destination.substring(PREFIXE_TOPIC_COMMANDE.length()));
+            return securite.estProprietaireCommande(authentification, id);
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     private Authentication authentificationDe(StompHeaderAccessor accessor) {

@@ -11,3 +11,27 @@
   color: #fff;
   font-weight: 700;
 }
+
+/* Remplace la box « Livrée » tant que la commande n'est pas livrée */
+.bouton-livraison {
+  padding: 1rem;
+  border: 1px solid #16a34a;
+  border-radius: 8px;
+  background: transparent;
+  color: #16a34a;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bouton-livraison:hover:not(:disabled) {
+  background: #16a34a;
+  color: #fff;
+}
+
+.bouton-livraison:disabled {
+  border-color: var(--border);
+  color: var(--text);
+  cursor: not-allowed;
+  opacity: 0.6;
+}

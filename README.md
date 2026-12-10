@@ -10,15 +10,17 @@ Application de commande pour un food truck (projet de formation CDA) : les clien
 - Choix des quantités avec les boutons « + » et « − »
 - Validation de la commande, avec une étape de paiement simulé
 - Envoi de la commande à l'API
-- Suivi de la commande par statut (En attente, En préparation, Prête, Livrée), avec un temps de livraison estimé (factice)
+- Suivi de la commande par statut (En attente, En préparation, Prête, Livrée) mis à jour en direct (WebSocket), avec un temps de livraison estimé (factice)
+- Validation de la livraison : quand la commande est prête, le bouton « Valider la livraison » passe la commande à Livrée (route dédiée `PATCH /api/commandes/{id}/livraison`, seule action de statut ouverte au client)
 - Historique des commandes (disponible côté API)
 
 ### Cuisinier
-- Tableau de bord des commandes en cours (numéro et contenu de chaque commande)
+- Tableau de bord des commandes en cours (numéro et contenu de chaque commande), avec les nouvelles commandes et les changements de statut en direct (WebSocket)
 - Passage d'une commande au statut suivant : `EN_ATTENTE` → `EN_PREPARATION` → `PRETE` → `LIVREE`
 - Gestion des plats et de leur disponibilité (disponible côté API)
 
 ### Général
+- Temps réel par WebSocket (STOMP, endpoint `/ws`) : la cuisine s'abonne à `/topic/cuisine`, un client à `/topic/commandes/{id}` (uniquement pour ses propres commandes). Si la connexion tombe, le front se reconnecte seul (toutes les 5 secondes) et relit les données pour rattraper les messages manqués
 - Authentification par jeton JWT, conservé dans le `localStorage`
 - Routes protégées par rôle (`CLIENT`, `COOK`, `ADMIN`) et redirection selon le rôle après connexion
 - Déconnexion automatique si l'API répond 401 (jeton expiré ou invalide)
@@ -35,7 +37,6 @@ Application de commande pour un food truck (projet de formation CDA) : les clien
 
 ## Prévu
 - Refonte de l'interface (UI)
-- Connexion WebSocket côté front : suivi de commande en temps réel pour le client et nouvelles commandes en direct pour la cuisine (le backend publie déjà les changements de statut, le front ne s'y connecte pas encore)
 - Refonte du tableau de bord cusinier pour le rendre plus détaillé et interactif
 - Notification sound lors d'un changement d'état de la commande/récéption commande
 
