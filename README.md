@@ -4,7 +4,7 @@ Application de commande pour un food truck (projet de formation CDA) : les clien
 
 ## Installation
 
-**Prérequis** : JDK 17, Node.js `^20.19.0` ou `>=22.12.0`, MySQL, Git. Maven n'est pas à installer (le wrapper `mvnw` est inclus).
+**Prérequis** : JDK 17, Node.js `^20.19.0` ou `>=22.12.0`, Git. Maven n'est pas à installer (le wrapper `mvnw` est inclus). Aucune base de données à installer : le projet utilise H2 en mémoire.
 
 ### 1. Récupérer le projet
 ```bash
@@ -12,31 +12,24 @@ git clone https://github.com/LordSpeculoos/food-truck-orders
 cd food-truck-orders
 ```
 
-### 2. Créer la base de données
-```sql
-CREATE DATABASE food_truck CHARACTER SET utf8mb4;
-```
-
-### 3. Définir les variables d'environnement
+### 2. Définir les variables d'environnement
 
 | Variable | Obligatoire | Description |
 |---|---|---|
-| `DB_URL` | oui | URL JDBC, par exemple `jdbc:mysql://localhost:3306/food_truck` |
-| `DB_USERNAME` | oui | Utilisateur MySQL |
-| `DB_PASSWORD` | oui | Mot de passe MySQL |
 | `JWT_SECRET` | oui | Secret de signature des jetons (32 caractères minimum) |
 | `ADMIN_USERNAME` | non | Premier administrateur, créé au démarrage s'il n'existe pas |
 | `ADMIN_PASSWORD` | non | Mot de passe de ce compte |
 
 PowerShell (ne commitez jamais ces valeurs) :
 ```powershell
-$env:DB_URL = "jdbc:mysql://localhost:3306/food_truck"
-$env:DB_USERNAME = "<utilisateur>"
-$env:DB_PASSWORD = "<mot-de-passe>"
 $env:JWT_SECRET = "<au-moins-32-caracteres-aleatoires>"
 $env:ADMIN_USERNAME = "admin"
 $env:ADMIN_PASSWORD = "<mot-de-passe-admin>"
 ```
+
+> **Base H2** : elle est en mémoire, créée au lancement de l'API et vidée à son arrêt. Au démarrage, des comptes et des plats de test sont créés : `client_test` et `cuisinier_test` (mot de passe `motdepasse123`), ainsi que trois plats. La console H2 est accessible sur http://localhost:8080/h2-console (URL JDBC `jdbc:h2:mem:foodtruck`, utilisateur `sa`, mot de passe vide).
+
+> **MySQL (facultatif)** : pour utiliser MySQL à la place de H2, il faut une base vide, décommenter les lignes MySQL dans `application.properties` et commenter celles de H2. Les variables `DB_URL`, `DB_USERNAME` et `DB_PASSWORD` sont alors nécessaires (par exemple `jdbc:mysql://localhost:3306/food_truck`).
 
 ### 4. Lancer l'API (http://localhost:8080)
 ```bash

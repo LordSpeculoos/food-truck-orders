@@ -22,10 +22,10 @@ class DatabaseConnectionTests {
 	private JdbcTemplate jdbcTemplate;
 
 	@Test
-	void connectsToMySql() throws Exception {
+	void connectsToH2() throws Exception {
 		try (Connection connection = dataSource.getConnection()) {
 			DatabaseMetaData metaData = connection.getMetaData();
-			assertEquals("MySQL", metaData.getDatabaseProductName());
+			assertEquals("H2", metaData.getDatabaseProductName());
 		}
 	}
 
