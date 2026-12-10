@@ -75,7 +75,10 @@ public class CommandeService {
                     .build());
         }
 
-        return commandeRepository.save(commande);
+        Commande enregistree = commandeRepository.save(commande);
+        // La cuisine voit arriver la nouvelle commande (EN_ATTENTE) en direct, après le commit
+        eventPublisher.publishEvent(new StatutCommandeChange(CommandeResponse.depuis(enregistree)));
+        return enregistree;
     }
 
     // Cuisine et admin voient toutes les commandes ; un client seulement les siennes
@@ -110,7 +113,16 @@ public class CommandeService {
     // Seule la cuisine (ou l'admin) fait avancer une commande
     @PreAuthorize("hasAnyRole('COOK','ADMIN')")
     public Commande changerStatut(Long id, StatutCommande nouveau) {
-        Commande commande = getCommande(id);
+        return appliquerStatut(getCommande(id), nouveau);
+    }
+
+    // Route dédiée au client : seul le propriétaire confirme la réception (PRETE -> LIVREE), et rien d'autre
+    @PreAuthorize("hasRole('ADMIN') or (hasRole('CLIENT') and @securite.estProprietaireCommande(authentication, #id))")
+    public Commande validerLivraison(Long id) {
+        return appliquerStatut(getCommande(id), StatutCommande.LIVREE);
+    }
+
+    private Commande appliquerStatut(Commande commande, StatutCommande nouveau) {
         if (!estProgressionValide(commande.getStatut(), nouveau)) {
             throw new OperationInvalideException(
                     "Transition interdite : " + commande.getStatut() + " -> " + nouveau);

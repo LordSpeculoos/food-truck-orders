@@ -19,4 +19,7 @@ export const getHistorique = (userId) => requete(`/api/commandes/utilisateurs/${
 export const changerStatut = (id, statut) =>
   requete(`/api/commandes/${id}/statut`, { method: 'PATCH', body: { statut } })
 
+// Le client confirme la réception de sa commande prête : PRETE -> LIVREE (route dédiée, seule action de statut du client)
+export const validerLivraison = (id) => requete(`/api/commandes/${id}/livraison`, { method: 'PATCH' })
+
 export const STATUTS_COMMANDE = ['EN_ATTENTE', 'EN_PREPARATION', 'PRETE', 'LIVREE']

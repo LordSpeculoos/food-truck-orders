@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { changerStatut, getCommandesParStatut, getFileCuisine } from '../api'
 import CommandeCuisine from '../components/CommandeCuisine.jsx'
 import StatistiqueStatut from '../components/StatistiqueStatut.jsx'
+import { useAbonnement } from '../hooks/useAbonnement.js'
 import { LIBELLES_STATUT } from '../utils/statuts.js'
 import './TableauDeBord.css'
 
@@ -12,12 +13,12 @@ const STATUTS_DANS_LA_FILE = ['EN_ATTENTE', 'EN_PREPARATION']
 export default function TableauDeBord() {
   const navigate = useNavigate()
   const [commandes, setCommandes] = useState([])
-  const [nbEnLivraison, setNbEnLivraison] = useState(0) // commandes au statut PRETE
+  const [idsEnLivraison, setIdsEnLivraison] = useState(() => new Set()) // commandes au statut PRETE
   const [chargement, setChargement] = useState(true)
   const [erreur, setErreur] = useState('')
   const [enCours, setEnCours] = useState(null) // id de la commande en cours de mise à jour
 
-  // Lecture unique ; le temps réel (websocket) viendra plus tard
+  // Chargement initial de la file
   useEffect(() => {
     let annule = false
     getFileCuisine()
@@ -33,24 +34,50 @@ export default function TableauDeBord() {
   useEffect(() => {
     let annule = false
     getCommandesParStatut('PRETE')
-      .then((liste) => !annule && setNbEnLivraison(liste.length))
+      .then((liste) => !annule && setIdsEnLivraison(new Set(liste.map((c) => c.id))))
       .catch(() => {})
     return () => {
       annule = true
     }
   }, [])
 
+  // Intègre une commande reçue (réponse du PATCH ou message WebSocket). Idempotent : la même commande
+  // appliquée deux fois donne le même résultat, donc aucun double comptage.
+  const appliquer = useCallback((commande) => {
+    setCommandes((liste) => {
+      if (!STATUTS_DANS_LA_FILE.includes(commande.statut)) {
+        return liste.filter((c) => c.id !== commande.id) // prête ou livrée : sort de la file
+      }
+      if (liste.some((c) => c.id === commande.id)) {
+        return liste.map((c) => (c.id === commande.id ? commande : c))
+      }
+      return [...liste, commande].sort((a, b) => a.id - b.id) // nouvelle commande, plus anciennes d'abord
+    })
+    setIdsEnLivraison((ids) => {
+      const suivants = new Set(ids)
+      if (commande.statut === 'PRETE') suivants.add(commande.id)
+      else suivants.delete(commande.id)
+      return suivants
+    })
+  }, [])
+
+  // Relecture silencieuse après une (re)connexion, pour rattraper les messages manqués
+  const synchroniser = useCallback(() => {
+    getFileCuisine().then(setCommandes).catch(() => {})
+    getCommandesParStatut('PRETE')
+      .then((liste) => setIdsEnLivraison(new Set(liste.map((c) => c.id))))
+      .catch(() => {})
+  }, [])
+
+  // Temps réel : nouvelles commandes et changements de statut
+  useAbonnement('/topic/cuisine', { onMessage: appliquer, onConnexion: synchroniser })
+
   async function avancer(commande, statut) {
     setErreur('')
     setEnCours(commande.id)
     try {
       const maj = await changerStatut(commande.id, statut)
-      if (maj.statut === 'PRETE') setNbEnLivraison((n) => n + 1)
-      setCommandes((liste) =>
-        STATUTS_DANS_LA_FILE.includes(maj.statut)
-          ? liste.map((c) => (c.id === maj.id ? maj : c))
-          : liste.filter((c) => c.id !== maj.id), // prête : sort de la file
-      )
+      appliquer(maj)
     } catch {
       setErreur('Impossible de changer le statut')
     } finally {
@@ -85,7 +112,7 @@ export default function TableauDeBord() {
           nombre={commandes.filter((c) => c.statut === statut).length}
         />
       ))}
-      <StatistiqueStatut libelle="En livraison" nombre={nbEnLivraison} />
+      <StatistiqueStatut libelle="En livraison" nombre={idsEnLivraison.size} />
     </div>
     <nav className="barre-actions" aria-label="Actions de la carte">
       <button type="button" className="bouton-carre" onClick={() => navigate('/cuisine/plats/nouveau')}>
