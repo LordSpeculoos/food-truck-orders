@@ -10,7 +10,7 @@ Application de commande pour un food truck (projet de formation CDA) : les clien
 
 ## Installation
 
-**Prérequis** : JDK 17, Node.js `^20.19.0` ou `>=22.12.0`, Git. Maven n'est pas à installer (le wrapper `mvnw` est inclus). Aucune base de données à installer : le projet utilise H2 en mémoire.
+**Prérequis** : JDK 17, Node.js `^20.19.0` ou `>=22.12.0`. 
 
 ### 1. Récupérer le projet
 ```bash
@@ -20,8 +20,7 @@ cd food-truck-orders
 
 ### 2. Database
 
- **Base H2** : créée au lancement de l'API et vidée à son arrêt. Au démarrage, des comptes et des plats de test sont créés : `admin`, `cuisinier_test` et `client_test`, ainsi que trois plats. Les trois comptes partagent le même mot de passe aléatoire qui est affiché une seule fois dans la console (ligne « Comptes de démo »). 
- La console H2 est accessible sur http://localhost:8080/h2-console (URL JDBC `jdbc:h2:mem:foodtruck`, utilisateur `sa`, mot de passe vide).
+ **Base H2** : créée automatiquement au lancement de l'API et vidée à son arrêt. Au démarrage, des comptes et des plats de test sont créés : `admin`, `cuisinier_test` et `client_test`. Les trois comptes partagent le même mot de passe aléatoire qui est affiché une seule fois dans la console (ligne « Comptes de démo »). 
 
 > **MySQL (facultatif)** : pour utiliser MySQL à la place de H2, il faut une base vide, décommenter les lignes MySQL dans `application.properties` et commenter celles de H2. Les variables `DB_URL`, `DB_USERNAME` et `DB_PASSWORD` sont alors nécessaires (par exemple `jdbc:mysql://localhost:3306/food_truck`). Pensez à déclarer vos variables d'environnement.
 
@@ -44,6 +43,8 @@ npm run dev
 3. Connectez-vous sur une autre instance navigateur avec le compte `cuisinier_test` et le même mot de passe (navigation privée recomandé)
 4. Passez une commande sur l'instance `client_test`
 5. Traitez la commande sur l'instance `cuisinier_test`
+
+
 
 ## Rôles et fonctionnalités
 
