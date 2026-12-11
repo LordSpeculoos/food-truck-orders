@@ -39,10 +39,11 @@ npm run dev
 ```
 
 ### 5. Premiers pas
-1. Connectez-vous avec le compte `client_test` et le mot de passe affiché dans la console au démarrage
-2. Connectez-vous sur une autre instance navigateur avec le compte `cuisinier_test` et le même mot de passe
-3. Passez une commande sur l'instance `client_test`
-4. Traitez la commande sur l'instance `cuisinier_test`
+1. Ouvrez votre navigateur sur http://localhost:5173/
+2. Connectez-vous avec le compte `client_test` et le mot de passe affiché dans la console au démarrage
+3. Connectez-vous sur une autre instance navigateur avec le compte `cuisinier_test` et le même mot de passe (navigation privée recomandé)
+4. Passez une commande sur l'instance `client_test`
+5. Traitez la commande sur l'instance `cuisinier_test`
 
 ## Rôles et fonctionnalités
 
