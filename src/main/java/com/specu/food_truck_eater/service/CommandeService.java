@@ -1,8 +1,8 @@
 package com.specu.food_truck_eater.service;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -54,7 +54,8 @@ public class CommandeService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RessourceIntrouvableException("Utilisateur introuvable : " + userId));
 
-        Map<Long, Integer> quantitesParPlat = new LinkedHashMap<>();
+        // Ids triés : les verrous sont toujours pris dans le même ordre (pas d'interblocage entre deux commandes)
+        Map<Long, Integer> quantitesParPlat = new TreeMap<>();
         for (LigneCommandeRequest ligne : lignes) {
             if (ligne.quantite() <= 0) {
                 throw new OperationInvalideException("La quantité doit être supérieure à 0");
@@ -64,7 +65,8 @@ public class CommandeService {
 
         Commande commande = Commande.builder().user(user).statut(StatutCommande.EN_ATTENTE).build();
         for (Map.Entry<Long, Integer> entree : quantitesParPlat.entrySet()) {
-            Plat plat = platRepository.findById(entree.getKey())
+            // Verrou en écriture : la disponibilité ne peut pas changer avant la fin de la transaction
+            Plat plat = platRepository.findByIdPourMiseAJour(entree.getKey())
                     .orElseThrow(() -> new RessourceIntrouvableException("Plat introuvable : " + entree.getKey()));
             if (!plat.isDisponible()) {
                 throw new OperationInvalideException("Le plat n'est pas disponible : " + plat.getNom());

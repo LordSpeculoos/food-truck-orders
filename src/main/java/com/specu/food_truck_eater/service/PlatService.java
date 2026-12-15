@@ -71,7 +71,9 @@ public class PlatService {
     // Un plat n'est pas supprimé : il est retiré du menu, car les commandes passées le référencent
     @PreAuthorize("hasAnyRole('COOK','ADMIN')")
     public Plat changerDisponibilite(Long id, boolean disponible) {
-        Plat plat = getPlat(id);
+        // Verrou : attend la fin d'une commande en cours sur ce plat
+        Plat plat = platRepository.findByIdPourMiseAJour(id)
+                .orElseThrow(() -> new RessourceIntrouvableException("Plat introuvable : " + id));
         plat.setDisponible(disponible);
         return platRepository.save(plat);
     }
