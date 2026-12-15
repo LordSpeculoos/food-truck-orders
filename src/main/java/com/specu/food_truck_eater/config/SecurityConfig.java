@@ -72,7 +72,11 @@ public class SecurityConfig {
                         .requestMatchers("/ws/**").permitAll()
                         // Documentation OpenAPI (springdoc) : Swagger UI et spécification JSON
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        // Console H2 (dev) : n'existe que si spring.h2.console.enabled=true ; ses identifiants sont ceux de la base
+                        .requestMatchers("/h2-console/**").permitAll()
                         .anyRequest().authenticated())
+                // La console H2 s'affiche dans des frames de la même origine
+                .headers(h -> h.frameOptions(f -> f.sameOrigin()))
                 // 401 / 403 de la chaîne de sécurité au même format JSON que le reste de l'API
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) -> ecrireErreur(res, 401, "NON_AUTHENTIFIE", "Authentification requise"))
