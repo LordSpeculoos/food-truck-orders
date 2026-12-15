@@ -294,6 +294,51 @@ class CommandeServiceTests {
 	}
 
 	@Test
+	void changerStatut_refuseUnRetourArriereEtLeMemeStatutPourLaCuisine() {
+		User user = clientConnecte();
+		Commande commande = commandeAuStatut(user, StatutCommande.EN_PREPARATION);
+
+		connecter("cuisine-test", "COOK");
+		assertThrows(OperationInvalideException.class,
+				() -> commandeService.changerStatut(commande.getId(), StatutCommande.EN_ATTENTE));
+		assertThrows(OperationInvalideException.class,
+				() -> commandeService.changerStatut(commande.getId(), StatutCommande.EN_PREPARATION));
+	}
+
+	@Test
+	void changerStatut_adminPeutSauterEtRevenirEnArriere() {
+		User user = clientConnecte();
+		Plat burger = nouveauPlat("Burger", "9.50", true);
+		Commande commande = commandeService.passerCommande(user.getId(),
+				List.of(new LigneCommandeRequest(burger.getId(), 1)));
+
+		connecter("admin-test", "ADMIN");
+		assertEquals(StatutCommande.LIVREE,
+				commandeService.changerStatut(commande.getId(), StatutCommande.LIVREE).getStatut());
+		assertEquals(StatutCommande.EN_ATTENTE,
+				commandeService.changerStatut(commande.getId(), StatutCommande.EN_ATTENTE).getStatut());
+	}
+
+	@Test
+	void passerCommande_demarreToujoursEnAttente() {
+		User user = clientConnecte();
+		Plat burger = nouveauPlat("Burger", "9.50", true);
+		Commande commande = commandeService.passerCommande(user.getId(),
+				List.of(new LigneCommandeRequest(burger.getId(), 1)));
+
+		assertEquals(StatutCommande.EN_ATTENTE, commande.getStatut());
+	}
+
+	@Test
+	void peutPasserA_n_autoriseQueLeStatutSuivant() {
+		for (StatutCommande a : StatutCommande.values()) {
+			for (StatutCommande b : StatutCommande.values()) {
+				assertEquals(b.ordinal() == a.ordinal() + 1, a.peutPasserA(b), a + " -> " + b);
+			}
+		}
+	}
+
+	@Test
 	void changerStatut_refuseUnClient() {
 		User user = clientConnecte();
 		Plat burger = nouveauPlat("Burger", "9.50", true);
