@@ -87,7 +87,7 @@ class PlatServiceValidationTests {
     @Test
     void changerDisponibilite_metLePlatHorsMenu() {
         Plat burger = Plat.builder().id(1L).nom("Burger").prix(BigDecimal.TEN).build();
-        when(platRepository.findById(1L)).thenReturn(Optional.of(burger));
+        when(platRepository.findByIdPourMiseAJour(1L)).thenReturn(Optional.of(burger));
         when(platRepository.save(any(Plat.class))).thenAnswer(appel -> appel.getArgument(0));
 
         Plat resultat = service.changerDisponibilite(1L, false);

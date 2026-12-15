@@ -1,11 +1,13 @@
 package com.specu.food_truck_eater.service;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,7 +54,8 @@ public class CommandeService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RessourceIntrouvableException("Utilisateur introuvable : " + userId));
 
-        Map<Long, Integer> quantitesParPlat = new LinkedHashMap<>();
+        // Ids triés : les verrous sont toujours pris dans le même ordre (pas d'interblocage entre deux commandes)
+        Map<Long, Integer> quantitesParPlat = new TreeMap<>();
         for (LigneCommandeRequest ligne : lignes) {
             if (ligne.quantite() <= 0) {
                 throw new OperationInvalideException("La quantité doit être supérieure à 0");
@@ -60,9 +63,10 @@ public class CommandeService {
             quantitesParPlat.merge(ligne.platId(), ligne.quantite(), Integer::sum);
         }
 
-        Commande commande = Commande.builder().user(user).build();
+        Commande commande = Commande.builder().user(user).statut(StatutCommande.EN_ATTENTE).build();
         for (Map.Entry<Long, Integer> entree : quantitesParPlat.entrySet()) {
-            Plat plat = platRepository.findById(entree.getKey())
+            // Verrou en écriture : la disponibilité ne peut pas changer avant la fin de la transaction
+            Plat plat = platRepository.findByIdPourMiseAJour(entree.getKey())
                     .orElseThrow(() -> new RessourceIntrouvableException("Plat introuvable : " + entree.getKey()));
             if (!plat.isDisponible()) {
                 throw new OperationInvalideException("Le plat n'est pas disponible : " + plat.getNom());
@@ -110,20 +114,20 @@ public class CommandeService {
         return commandeRepository.findByUserIdOrderByHeureDePassationDesc(userId);
     }
 
-    // Seule la cuisine (ou l'admin) fait avancer une commande
+    // La cuisine fait avancer d'un cran à la fois ; l'admin peut fixer n'importe quel statut
     @PreAuthorize("hasAnyRole('COOK','ADMIN')")
     public Commande changerStatut(Long id, StatutCommande nouveau) {
-        return appliquerStatut(getCommande(id), nouveau);
+        return appliquerStatut(getCommande(id), nouveau, estAdmin());
     }
 
     // Route dédiée au client : seul le propriétaire confirme la réception (PRETE -> LIVREE), et rien d'autre
     @PreAuthorize("hasRole('ADMIN') or (hasRole('CLIENT') and @securite.estProprietaireCommande(authentication, #id))")
     public Commande validerLivraison(Long id) {
-        return appliquerStatut(getCommande(id), StatutCommande.LIVREE);
+        return appliquerStatut(getCommande(id), StatutCommande.LIVREE, estAdmin());
     }
 
-    private Commande appliquerStatut(Commande commande, StatutCommande nouveau) {
-        if (!estProgressionValide(commande.getStatut(), nouveau)) {
+    private Commande appliquerStatut(Commande commande, StatutCommande nouveau, boolean contournerRegles) {
+        if (!contournerRegles && !commande.getStatut().peutPasserA(nouveau)) {
             throw new OperationInvalideException(
                     "Transition interdite : " + commande.getStatut() + " -> " + nouveau);
         }
@@ -133,13 +137,9 @@ public class CommandeService {
         return enregistree;
     }
 
-    // Seule progression autorisée : EN_ATTENTE -> EN_PREPARATION -> PRETE -> LIVREE
-    private boolean estProgressionValide(StatutCommande actuel, StatutCommande nouveau) {
-        return switch (actuel) {
-            case EN_ATTENTE -> nouveau == StatutCommande.EN_PREPARATION;
-            case EN_PREPARATION -> nouveau == StatutCommande.PRETE;
-            case PRETE -> nouveau == StatutCommande.LIVREE;
-            case LIVREE -> false;
-        };
+    private boolean estAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
     }
 }

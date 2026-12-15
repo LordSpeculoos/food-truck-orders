@@ -1,5 +1,6 @@
 package com.specu.food_truck_eater.controller;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -8,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.specu.food_truck_eater.dto.InscriptionRequest;
 import com.specu.food_truck_eater.dto.UserResponse;
-import com.specu.food_truck_eater.exception.OperationInvalideException;
+import com.specu.food_truck_eater.exception.RessourceIntrouvableException;
 import com.specu.food_truck_eater.service.UserService;
 
 @RestController
@@ -30,7 +31,7 @@ public class UserController {
         return userService.getUserById(id)
                 .map(UserResponse::depuis)
                 .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new RessourceIntrouvableException("Utilisateur introuvable : " + id));
     }
 
     @GetMapping("/by-username/{username}")
@@ -38,18 +39,13 @@ public class UserController {
         return userService.getUserByUsername(username)
                 .map(UserResponse::depuis)
                 .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new RessourceIntrouvableException("Utilisateur introuvable : " + username));
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> registerUser(@RequestBody InscriptionRequest requete) {
+    public ResponseEntity<UserResponse> registerUser(@Valid @RequestBody InscriptionRequest requete) {
         UserResponse cree = UserResponse.depuis(userService.registerUser(requete.username(), requete.motDePasse()));
         return ResponseEntity.ok(cree);
     }
 
-    // Erreurs métier (nom déjà pris, mot de passe trop court...) renvoyées en 400 avec le message
-    @ExceptionHandler(OperationInvalideException.class)
-    public ResponseEntity<String> erreurMetier(OperationInvalideException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-    }
 }

@@ -1,5 +1,6 @@
 package com.specu.food_truck_eater.controller;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -8,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 
 import com.specu.food_truck_eater.dto.InscriptionRequest;
 import com.specu.food_truck_eater.dto.UserResponse;
-import com.specu.food_truck_eater.exception.OperationInvalideException;
 import com.specu.food_truck_eater.model.Role;
 import com.specu.food_truck_eater.service.UserService;
 
@@ -25,7 +25,7 @@ public class AdminController {
 
     // Crée un compte cuisinier : le rôle COOK est fixé ici, jamais lu dans la requête
     @PostMapping("/cuisiniers")
-    public ResponseEntity<UserResponse> creerCuisinier(@RequestBody InscriptionRequest requete) {
+    public ResponseEntity<UserResponse> creerCuisinier(@Valid @RequestBody InscriptionRequest requete) {
         UserResponse cree = UserResponse.depuis(
                 userService.creerCompte(requete.username(), requete.motDePasse(), Role.COOK));
         return ResponseEntity.status(HttpStatus.CREATED).body(cree);
@@ -39,9 +39,4 @@ public class AdminController {
                 .toList();
     }
 
-    // Erreurs métier (nom déjà pris, mot de passe trop court...) renvoyées en 400 avec le message
-    @ExceptionHandler(OperationInvalideException.class)
-    public ResponseEntity<String> erreurMetier(OperationInvalideException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-    }
 }

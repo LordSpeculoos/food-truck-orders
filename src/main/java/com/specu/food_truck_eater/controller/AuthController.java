@@ -1,6 +1,6 @@
 package com.specu.food_truck_eater.controller;
 
-import org.springframework.http.HttpStatus;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -35,7 +35,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest requete) {
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest requete) {
         // Lève TropDeTentativesException (429) si les 5 essais sont épuisés, avant même de tester le mot de passe
         limiteurConnexions.verifier(requete.username());
         try {
@@ -53,9 +53,4 @@ public class AuthController {
         return ResponseEntity.ok(new AuthResponse(jeton, "Bearer", user.getId(), user.getUsername(), user.getRole()));
     }
 
-    // Identifiants incorrects : 401 sans détail sur ce qui est faux
-    @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<String> identifiantsIncorrects(AuthenticationException e) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Identifiants incorrects");
-    }
 }
