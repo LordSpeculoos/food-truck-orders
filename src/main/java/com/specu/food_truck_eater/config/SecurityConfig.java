@@ -1,7 +1,9 @@
 package com.specu.food_truck_eater.config;
 
+import java.io.IOException;
 import java.util.List;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -71,8 +73,22 @@ public class SecurityConfig {
                         // Documentation OpenAPI (springdoc) : Swagger UI et spécification JSON
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated())
+                // 401 / 403 de la chaîne de sécurité au même format JSON que le reste de l'API
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint((req, res, ex) -> ecrireErreur(res, 401, "NON_AUTHENTIFIE", "Authentification requise"))
+                        .accessDeniedHandler((req, res, ex) -> ecrireErreur(res, 403, "ACCES_REFUSE", "Accès refusé")))
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
                 .httpBasic(Customizer.withDefaults());
         return http.build();
+    }
+
+    private static void ecrireErreur(HttpServletResponse res, int statut, String code, String message) throws IOException {
+        res.setStatus(statut);
+        res.setContentType("application/json;charset=UTF-8");
+        if (statut == 401) {
+            res.setHeader("WWW-Authenticate", "Bearer");
+        }
+        // Valeurs constantes sans guillemets : JSON écrit à la main, identique au format ErreurReponse
+        res.getWriter().write("{\"statut\":" + statut + ",\"code\":\"" + code + "\",\"message\":\"" + message + "\"}");
     }
 }

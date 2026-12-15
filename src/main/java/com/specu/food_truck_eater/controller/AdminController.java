@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 
 import com.specu.food_truck_eater.dto.InscriptionRequest;
 import com.specu.food_truck_eater.dto.UserResponse;
-import com.specu.food_truck_eater.exception.OperationInvalideException;
 import com.specu.food_truck_eater.model.Role;
 import com.specu.food_truck_eater.service.UserService;
 
@@ -40,9 +39,4 @@ public class AdminController {
                 .toList();
     }
 
-    // Erreurs métier (nom déjà pris, mot de passe trop court...) renvoyées en 400 avec le message
-    @ExceptionHandler(OperationInvalideException.class)
-    public ResponseEntity<String> erreurMetier(OperationInvalideException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-    }
 }

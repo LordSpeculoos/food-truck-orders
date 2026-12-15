@@ -3,6 +3,7 @@ package com.specu.food_truck_eater.service;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,6 +71,11 @@ public class UserService {
                 .motDePasse(passwordEncoder.encode(motDePasse))
                 .role(role)
                 .build();
-        return userRepository.save(user);
+        try {
+            return userRepository.save(user);
+        } catch (DataIntegrityViolationException e) {
+            // Deux inscriptions simultanées du même nom : la contrainte d'unicité en base tranche
+            throw new OperationInvalideException("Ce nom d'utilisateur est déjà pris");
+        }
     }
 }

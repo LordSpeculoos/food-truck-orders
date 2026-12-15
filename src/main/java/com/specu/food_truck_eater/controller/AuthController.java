@@ -1,7 +1,6 @@
 package com.specu.food_truck_eater.controller;
 
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -54,9 +53,4 @@ public class AuthController {
         return ResponseEntity.ok(new AuthResponse(jeton, "Bearer", user.getId(), user.getUsername(), user.getRole()));
     }
 
-    // Identifiants incorrects : 401 sans détail sur ce qui est faux
-    @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<String> identifiantsIncorrects(AuthenticationException e) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Identifiants incorrects");
-    }
 }
