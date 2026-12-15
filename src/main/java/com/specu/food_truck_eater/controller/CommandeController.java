@@ -1,5 +1,6 @@
 package com.specu.food_truck_eater.controller;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -25,7 +26,7 @@ public class CommandeController {
 
     // Passer une commande (client pour lui-même, admin pour n'importe qui)
     @PostMapping
-    public ResponseEntity<CommandeResponse> passerCommande(@RequestBody CommandeRequest requete) {
+    public ResponseEntity<CommandeResponse> passerCommande(@Valid @RequestBody CommandeRequest requete) {
         CommandeResponse cree = CommandeResponse.depuis(
                 commandeService.passerCommande(requete.userId(), requete.lignes()));
         return ResponseEntity.status(HttpStatus.CREATED).body(cree);
@@ -61,7 +62,7 @@ public class CommandeController {
 
     // Fait avancer la commande : EN_ATTENTE -> EN_PREPARATION -> PRETE -> LIVREE
     @PatchMapping("/{id}/statut")
-    public CommandeResponse changerStatut(@PathVariable Long id, @RequestBody StatutRequest requete) {
+    public CommandeResponse changerStatut(@PathVariable Long id, @Valid @RequestBody StatutRequest requete) {
         return CommandeResponse.depuis(commandeService.changerStatut(id, requete.statut()));
     }
 }

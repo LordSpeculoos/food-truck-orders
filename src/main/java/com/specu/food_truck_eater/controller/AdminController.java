@@ -1,5 +1,6 @@
 package com.specu.food_truck_eater.controller;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -25,7 +26,7 @@ public class AdminController {
 
     // Crée un compte cuisinier : le rôle COOK est fixé ici, jamais lu dans la requête
     @PostMapping("/cuisiniers")
-    public ResponseEntity<UserResponse> creerCuisinier(@RequestBody InscriptionRequest requete) {
+    public ResponseEntity<UserResponse> creerCuisinier(@Valid @RequestBody InscriptionRequest requete) {
         UserResponse cree = UserResponse.depuis(
                 userService.creerCompte(requete.username(), requete.motDePasse(), Role.COOK));
         return ResponseEntity.status(HttpStatus.CREATED).body(cree);

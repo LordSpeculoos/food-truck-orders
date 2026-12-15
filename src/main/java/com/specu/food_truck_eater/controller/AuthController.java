@@ -1,5 +1,6 @@
 package com.specu.food_truck_eater.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -35,7 +36,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest requete) {
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest requete) {
         // Lève TropDeTentativesException (429) si les 5 essais sont épuisés, avant même de tester le mot de passe
         limiteurConnexions.verifier(requete.username());
         try {

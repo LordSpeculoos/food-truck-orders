@@ -1,5 +1,6 @@
 package com.specu.food_truck_eater.controller;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -42,7 +43,7 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> registerUser(@RequestBody InscriptionRequest requete) {
+    public ResponseEntity<UserResponse> registerUser(@Valid @RequestBody InscriptionRequest requete) {
         UserResponse cree = UserResponse.depuis(userService.registerUser(requete.username(), requete.motDePasse()));
         return ResponseEntity.ok(cree);
     }

@@ -1,5 +1,6 @@
 package com.specu.food_truck_eater.controller;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -69,7 +70,7 @@ public class PlatController {
         @ApiResponse(responseCode = "403", description = "Rôle insuffisant")
     })
     @PostMapping
-    public ResponseEntity<Plat> creerPlat(@RequestBody PlatRequest requete) {
+    public ResponseEntity<Plat> creerPlat(@Valid @RequestBody PlatRequest requete) {
         return ResponseEntity.status(HttpStatus.CREATED).body(platService.creerPlat(requete));
     }
 
@@ -83,7 +84,7 @@ public class PlatController {
     })
     @PutMapping("/{id}")
     public Plat modifierPlat(@Parameter(description = "Identifiant du plat", example = "1") @PathVariable Long id,
-                             @RequestBody PlatRequest requete) {
+                             @Valid @RequestBody PlatRequest requete) {
         return platService.modifierPlat(id, requete);
     }
 
