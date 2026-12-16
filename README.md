@@ -20,7 +20,7 @@ cd food-truck-orders
 
 ### 2. Database
 
- **Base H2** : créée automatiquement au lancement de l'API et vidée à son arrêt. Au démarrage, des comptes et des plats de test sont créés : `admin`, `cuisinier_test` et `client_test`. Les trois comptes partagent le même mot de passe aléatoire qui est affiché une seule fois dans la console (ligne « Comptes de démo »). 
+ **Base H2** : créée automatiquement au lancement de l'API et vidée à son arrêt. Au démarrage, des comptes et des plats de test sont créés : `admin`, `cuisinier_test` et `client_test`. Les trois comptes partagent le même mot de passe  `motdepasse123` (À changer ou supprimer avant tout usage hors développement). 
 
 > **MySQL (facultatif)** : pour utiliser MySQL à la place de H2, il faut une base vide, décommenter les lignes MySQL dans `application.properties` et commenter celles de H2. Les variables `DB_URL`, `DB_USERNAME` et `DB_PASSWORD` sont alors nécessaires (par exemple `jdbc:mysql://localhost:3306/food_truck`). Pensez à déclarer vos variables d'environnement.
 
@@ -34,12 +34,12 @@ cd food-truck-orders
 cd frontend
 cp .env.example .env.local    # facultatif : VITE_API_URL vaut http://localhost:8080 par défaut
 npm install
-npm run dev
+npm run dev                   # facultatif : Pour tester sur mobile : npm run dev -- --host 
 ```
 
 ### 5. Premiers pas
 1. Ouvrez votre navigateur sur http://localhost:5173/
-2. Connectez-vous avec le compte `client_test` et le mot de passe affiché dans la console au démarrage
+2. Connectez-vous avec le compte `client_test` et le mot de passe `motdepasse123`
 3. Connectez-vous sur une autre instance navigateur avec le compte `cuisinier_test` et le même mot de passe (navigation privée recomandé)
 4. Passez une commande sur l'instance `client_test`
 5. Traitez la commande sur l'instance `cuisinier_test`
@@ -65,7 +65,7 @@ npm run dev
 |---|---|
 | Backend | Java 17, Spring Boot 4.2.0, Spring Data JPA, Spring Security, WebSocket (STOMP), Lombok |
 | Authentification | JWT (jjwt 0.12.6) |
-| Base de données | MySQL (schéma géré par Hibernate, `ddl-auto=update`) ; H2 pour le développement |
+| Base de données | H2 en mémoire pour le développement (par défaut) ; MySQL possible. Schéma créé par Flyway (db/migration), Hibernate le valide seulement (ddl-auto=validate) |
 | Frontend | React 19, React Router 7, Vite 8, ESLint |
 | Documentation et tests | springdoc-openapi (Swagger), Postman, JUnit / Spring Test |
 
