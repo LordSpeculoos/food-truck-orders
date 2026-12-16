@@ -69,7 +69,7 @@ public class CommandeService {
             Plat plat = platRepository.findByIdPourMiseAJour(entree.getKey())
                     .orElseThrow(() -> new RessourceIntrouvableException("Plat introuvable : " + entree.getKey()));
             if (!plat.isDisponible()) {
-                throw new OperationInvalideException("Le plat n'est pas disponible : " + plat.getNom());
+                throw new OperationInvalideException("Veuillez nous excuser, le(s) plat(s) suivant(s) n'est plus disponible : " + plat.getNom());
             }
             // Prix figé au moment de la commande
             commande.ajouterLigne(LigneCommande.builder()

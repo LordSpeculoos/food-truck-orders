@@ -22,11 +22,22 @@
   justify-self: start;
 }
 
-/* Toujours visible en bas, sur toute la largeur de #root */
-.bouton-valider {
+/* Toujours visible en bas, sur toute la largeur de #root : l'erreur reste juste au-dessus du bouton */
+.menu-pied {
   position: sticky;
   bottom: 0;
   margin-top: auto;
+  background: #16181d;
+}
+
+.menu-erreur {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  color: crimson;
+  text-align: center;
+}
+
+.bouton-valider {
   width: 100%;
   padding: 1rem;
   border: none;
