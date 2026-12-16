@@ -85,6 +85,7 @@ food-truck-orders/
 
 ## Limites connues
 
+- Les comptes testes NE DOIVENT PAS être mis en production. La migration flyway doit être refactor le cas échéant. 
 - Le jeton JWT dans le `localStorage` est lisible par un script injecté (faille XSS).
 - La limite de connexion est appliquée par nom d'utilisateur, pas par IP. Le compteur est en mémoire : remis à zéro au redémarrage et non partagé entre instances. Un rafraîchissement de la page réactive le formulaire, mais l'API répond 429 jusqu'à la fin du blocage.
 
