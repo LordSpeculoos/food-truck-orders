@@ -1,5 +1,8 @@
 package com.specu.food_truck_eater.config;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
@@ -20,16 +23,21 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final JwtService jwtService;
     private final SecuriteCommande securite;
+    private final OriginesAutorisees origines;
 
-    public WebSocketConfig(JwtService jwtService, SecuriteCommande securite) {
+    public WebSocketConfig(JwtService jwtService, SecuriteCommande securite, OriginesAutorisees origines) {
         this.jwtService = jwtService;
         this.securite = securite;
+        this.origines = origines;
     }
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
+        // Mêmes origines que le CORS de l'API (localhost + IP de CORS_IPS_AUTORISEES)
+        List<String> patterns = new ArrayList<>(List.of("http://localhost:*", "http://127.0.0.1:*"));
+        patterns.addAll(origines.origines());
         registry.addEndpoint("/ws")
-                .setAllowedOriginPatterns("http://localhost:*", "http://127.0.0.1:*");
+                .setAllowedOriginPatterns(patterns.toArray(String[]::new));
     }
 
     @Override

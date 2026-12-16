@@ -43,11 +43,11 @@ public class SecurityConfig {
     // Inscription et login publics ; le reste de l'API exige une authentification.
     // Deux moyens de s'authentifier : jeton JWT (Authorization: Bearer ...) ou HTTP Basic.
     // API sans session (STATELESS) et CSRF désactivé : les clients appellent en JSON.
-    // CORS : seul le front de développement (Vite) peut appeler l'API depuis le navigateur
+    // CORS : seul le front de développement (Vite) peut appeler l'API depuis le navigateur (localhost + IP de CORS_IPS_AUTORISEES)
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(OriginesAutorisees origines) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        config.setAllowedOrigins(origines.origines());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         config.setExposedHeaders(List.of("Retry-After")); // lisible par le front sur les réponses 429

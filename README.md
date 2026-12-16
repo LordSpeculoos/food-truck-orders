@@ -92,5 +92,6 @@ food-truck-orders/
 ## Dépannage
 
 - **Le backend ne démarre pas** : hors H2, vérifiez que `DB_*` et `JWT_SECRET` (32 caractères minimum) sont définis dans le terminal qui lance Maven.
-- **Erreur CORS** : seule l'origine `http://localhost:5173` est autorisée.
+- **Erreur CORS** : seule l'origine `http://localhost:5173` est autorisée, plus `http://<IP>:5173` pour chaque IP listée dans la variable `CORS_IPS_AUTORISEES` (ex. `set CORS_IPS_AUTORISEES=192.168.1.20` avant `mvnw spring-boot:run`).
+- **Test depuis un téléphone** : le front (`npm run dev -- --host`) s'ouvre sur `http://<IP-du-PC>:5173`, mais `VITE_API_URL` pointe par défaut sur `localhost`, qui est le téléphone lui-même. Mettez `VITE_API_URL=http://<IP-du-PC>:8080` dans `frontend/.env.local`, redémarrez le front, et ouvrez le port 8080 et 5173 dans le pare-feu Windows.
 - **Redirection vers la connexion** : le jeton a expiré, reconnectez-vous.
